@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DVA-C03 Memory Palace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--paper:light-dark(#ffffff,#11121a);--ink:light-dark(#0d0f1a,#e8e9f1);--muted:light-dark(#555a6e,#a3a6ba);
+--line:light-dark(#e2e3eb,#2a2d3b);--soft:light-dark(#f5f5f9,#181a25);--chip:light-dark(#ffffff,#1a1c28);
+--indigo:#3a1fd1;--indigo-t:light-dark(#3a1fd1,#a597ff);--red:light-dark(#c8231a,#ff6a5f);--ok:light-dark(#0b7a43,#4fd18f);
+--hl:light-dark(#fff2a8,#4a3f00);--amber:light-dark(#a35f00,#ffb547);
+--w1:light-dark(#0072B2,#5aaee8);--w2:light-dark(#B8336A,#f08ab4);--w3:light-dark(#007a5a,#33c99c);--w4:light-dark(#C24E00,#ff9a52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+h1,h2,h3,.sg{font-family:"Space Grotesk",Inter,system-ui,sans-serif}
+h2{font-size:22px;line-height:1.2;margin:0 0 12px}h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px}
+button{font:inherit;color:inherit}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--chip);cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:8px}
+.btn.pri{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.btn.sm{min-height:34px;padding:0 12px;font-size:14px}
+.btn[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--indigo-t);outline-offset:2px}
+kbd{font:600 12px Inter,system-ui,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--muted)}
+.band{background:var(--indigo);color:#fff;padding:22px max(4vw,16px) 18px}
+.wrap,.band .in{max-width:1180px;margin:0 auto}
+.band h1{margin:0;font-size:clamp(24px,4vw,34px)}
+.band p{margin:4px 0 0;opacity:.88}
+.stats{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:14px}
+.stat b{display:block;font:700 24px "Space Grotesk",sans-serif}.stat span{font-size:13px;opacity:.85}
+.topbar{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.band .btn{background:transparent;border-color:rgba(255,255,255,.5);color:#fff}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px)}
+nav.tabs button{flex:none;border:0;background:none;padding:14px 14px 12px;border-bottom:3px solid transparent;cursor:pointer;font-weight:600;color:var(--muted);white-space:nowrap}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--indigo-t)}
+main{padding:22px max(4vw,16px) 60px}
+.panel[hidden]{display:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.chip{border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--chip);cursor:pointer;font-size:14px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.card{border:1.5px solid var(--line);border-radius:16px;padding:22px;background:var(--chip);max-width:760px}
+.meta{font-size:13px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+.tag.new{color:var(--ok);border-color:currentColor}.tag.miss{color:var(--red);border-color:currentColor}
+.q{font:600 clamp(19px,2.6vw,24px)/1.3 "Space Grotesk",sans-serif;margin:4px 0 16px}
+.ans{border-top:1px dashed var(--line);padding-top:14px;margin-top:6px}
+.ans .a{font-size:18px;font-weight:600}
+.ans .a mark{background:var(--hl);color:inherit;padding:0 3px;border-radius:3px}
+.trap{color:var(--red);margin-top:8px}.trap b{font-weight:700}
+.why{color:var(--muted);margin-top:8px}
+.hook{margin-top:8px;font-style:italic}
+.opts{display:grid;gap:8px;margin:6px 0 10px}
+.opt{text-align:left;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper);cursor:pointer}
+.opt.right{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.opt.wrong{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.grades{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.grades .btn{flex:1 1 120px;justify-content:center}
+.prog{height:6px;background:var(--soft);border-radius:4px;overflow:hidden;margin:10px 0 18px;max-width:760px}
+.prog i{display:block;height:100%;background:var(--indigo-t)}
+.floor{margin-bottom:22px}
+.floor h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.floor h3 small{font:500 13px Inter,sans-serif;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.room{text-align:left;border:1.5px solid var(--line);border-left:6px solid var(--wc);border-radius:12px;padding:12px 14px;background:var(--chip);cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.room b{font-family:"Space Grotesk",sans-serif}.room span{font-size:13px;color:var(--muted)}
+.bar{height:6px;border-radius:4px;background:var(--soft);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.list{display:grid;gap:8px;margin-top:14px}
+.li{border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.li .qq{font-weight:600}.li .aa{margin-top:2px}.li .tt{color:var(--red);font-size:14px}.li .yy{color:var(--muted);font-size:14px}
+.pairs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.pair{border:1.5px solid var(--line);border-radius:12px;padding:14px;background:var(--chip)}
+.pair .ab{font-weight:700;font-family:"Space Grotesk",sans-serif}
+.pair .vs{color:var(--muted);font-weight:500;padding:0 6px}
+.pair .d{margin-top:6px}
+.pair.hide .d{filter:blur(6px);cursor:pointer;user-select:none}
+.nums{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.num{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--chip)}
+.num b{display:block;font:700 22px "Space Grotesk",sans-serif;color:var(--indigo-t)}
+.nums.hide .num b{filter:blur(8px);cursor:pointer}
+.search{width:100%;max-width:520px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 14px;background:var(--chip);color:var(--ink);font:inherit}
+table{border-collapse:collapse;width:100%;max-width:820px}
+td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+.muted{color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.days{display:flex;gap:4px;align-items:flex-end;height:90px}
+.days i{flex:1;background:var(--indigo-t);border-radius:3px 3px 0 0;min-height:2px}
+.empty{padding:28px;border:1.5px dashed var(--line);border-radius:16px;max-width:760px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:6px 0 14px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+@media (prefers-reduced-motion:no-preference){.card{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+ <div class="topbar">
+  <div><h1>DVA-C03 Memory Palace</h1>
+  <p>One building, four floors, one per exam domain. Walk the rooms, recall what's in them, and let spaced repetition bring back what you forget.</p></div>
+  <button class="btn sm" id="theme" aria-label="Toggle dark mode">Light / dark</button>
+ </div>
+ <div class="stats" id="stats"></div>
+</div></header>
+<nav class="tabs" aria-label="Sections"><div class="wrap" role="tablist">
+ <button role="tab" data-t="today" aria-selected="true">Today</button>
+ <button role="tab" data-t="palace" aria-selected="false">Palace</button>
+ <button role="tab" data-t="pairs" aria-selected="false">Look-alikes</button>
+ <button role="tab" data-t="nums" aria-selected="false">Numbers</button>
+ <button role="tab" data-t="progress" aria-selected="false">Progress</button>
+</div></nav>
+<main><div class="wrap">
+ <section class="panel" id="p-today"></section>
+ <section class="panel" id="p-palace" hidden></section>
+ <section class="panel" id="p-pairs" hidden></section>
+ <section class="panel" id="p-nums" hidden></section>
+ <section class="panel" id="p-progress" hidden></section>
+</div></main>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+(()=>{
+const D=JSON.parse(document.getElementById('data').textContent);
+const KEY='dva-c03-palace-v1', NEW_PER_DAY=25, INT=[0,0,1,3,7,16,35];
+const W=Object.fromEntries(D.wings.map(w=>[w.id,w]));
+const RM=Object.fromEntries(D.rooms.map(r=>[r.id,r]));
+const C=D.cards; const CI=Object.fromEntries(C.map(c=>[c.id,c]));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wc=w=>`var(--w${w})`;
+const today=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)};
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+S.c=S.c||{};S.log=S.log||{};S.newDay=S.newDay||{};S.f=S.f||{w:0,mode:'recall'};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const st=id=>S.c[id]||{b:0,due:0,l:0};
+const box=id=>st(id).b;
+const isDue=id=>{const s=st(id);return s.b>0&&s.due<=today()};
+const mastered=id=>box(id)>=4;
+// theme
+const th=localStorage.getItem(KEY+'-theme');if(th)document.documentElement.dataset.theme=th;
+$('theme').onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const n=cur==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem(KEY+'-theme',n)}catch(e){}};
+// tabs
+let tab='today';
+document.querySelectorAll('[role=tab]').forEach(b=>b.onclick=()=>show(b.dataset.t));
+function show(t){tab=t;document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);render();window.scrollTo({top:0})}
+function stats(){
+ const seen=C.filter(c=>box(c.id)>0).length, due=C.filter(c=>isDue(c.id)).length, m=C.filter(c=>mastered(c.id)).length;
+ const t=today(); let streak=0; for(let d=t;S.log[d];d--)streak++;
+ $('stats').innerHTML=[[C.length,'cards in the palace'],[due,'due for review'],[seen,'learned so far'],[m,'mastered (box 4+)'],[streak,'day streak']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+}
+// ---------- session ----------
+let Q=null; // {ids:[], i, revealed, picked, label}
+function filterOK(c){const f=S.f; if(f.w==='miss')return c.m; if(f.w==='new')return c.n; return !f.w||RM[c.r].wing===f.w}
+function buildQueue(){
+ const t=today(); const due=C.filter(c=>isDue(c.id)&&filterOK(c)).sort((a,b)=>st(a.id).due-st(b.id).due||box(a.id)-box(b.id));
+ const usedNew=S.newDay[t]||0; const left=Math.max(0,NEW_PER_DAY-usedNew);
+ // new cards: missed first, then weighted by domain order interleaved
+ const fresh=C.filter(c=>box(c.id)===0&&filterOK(c)).sort((a,b)=>(b.m-a.m)||(order(a)-order(b)));
+ return {ids:[...due.map(c=>c.id),...fresh.slice(0,left).map(c=>c.id)],i:0,revealed:false,picked:null,label:'Today'};
+}
+function order(c){return C.indexOf(c)%40*10+RM[c.r].wing} // interleave rooms
+function startRoom(rid){const ids=C.filter(c=>c.r===rid).map(c=>c.id).sort(()=>Math.random()-.5);Q={ids,i:0,revealed:false,picked:null,label:'Drill: '+RM[rid].name,drill:true};show('today')}
+function startWeak(){const ids=C.filter(c=>c.m||st(c.id).l>0).map(c=>c.id);Q={ids,i:0,revealed:false,picked:null,label:'Weak spots',drill:true};show('today')}
+function options(c){
+ const pool=C.filter(x=>x.r===c.r&&x.id!==c.id&&x.a.toLowerCase()!==c.a.toLowerCase());
+ const opts=[c.a]; if(c.t&&c.t.toLowerCase()!==c.a.toLowerCase())opts.push(c.t);
+ const sh=pool.sort(()=>Math.random()-.5);
+ for(const x of sh){if(opts.length>=4)break;if(!opts.some(o=>o.toLowerCase()===x.a.toLowerCase()))opts.push(x.a)}
+ return opts.sort(()=>Math.random()-.5);
+}
+function renderToday(){
+ const p=$('p-today');
+ if(!Q||(!Q.drill&&Q.i>=Q.ids.length&&Q.ids.length===0)) Q=Q&&Q.drill?Q:buildQueue();
+ const fchips=[[0,'All domains'],...D.wings.map(w=>[w.id,`D${w.id} ${w.short}`]),['miss','Missed in practice'],['new','New in C03 / gaps']].map(([v,l])=>`<button class="chip" data-f="${v}" aria-pressed="${S.f.w===v}">${typeof v==='number'&&v?`<span class="dot" style="background:${wc(v)}"></span>`:''}${esc(l)}</button>`).join('');
+ const mode=`<button class="chip" data-m="recall" aria-pressed="${S.f.mode==='recall'}">Recall</button><button class="chip" data-m="mc" aria-pressed="${S.f.mode==='mc'}">Multiple choice</button>`;
+ let body='';
+ if(Q.i>=Q.ids.length){
+  const t=today(); const nextDue=C.filter(c=>box(c.id)>0&&st(c.id).due>t).map(c=>st(c.id).due).sort((a,b)=>a-b)[0];
+  body=`<div class="empty"><h2>${Q.ids.length?'Session done':'All caught up'}</h2><p>${Q.ids.length?`You went through ${Q.ids.length} cards.`:'Nothing due with this filter.'} ${nextDue?`Next cards come back ${nextDue-t===1?'tomorrow':'in '+(nextDue-t)+' days'}.`:''}</p>
+  <div class="row"><button class="btn pri" id="more">Learn ${NEW_PER_DAY} more new cards</button><button class="btn" id="weak">Drill weak spots</button><button class="btn" id="walk">Walk the palace</button></div></div>`;
+ } else {
+  const c=CI[Q.ids[Q.i]], r=RM[c.r], w=W[r.wing];
+  const pct=Math.round(Q.i/Q.ids.length*100);
+  let mid='';
+  if(S.f.mode==='mc'){
+   Q.opts=Q.opts&&Q.optsFor===c.id?Q.opts:options(c);Q.optsFor=c.id;
+   mid=`<div class="opts">${Q.opts.map((o,i)=>{let cls='';if(Q.revealed){if(o===c.a)cls='right';else if(o===Q.picked)cls='wrong'}return `<button class="opt ${cls}" data-o="${i}" ${Q.revealed?'disabled':''}><kbd>${'ABCD'[i]}</kbd> ${esc(o)}</button>`}).join('')}</div>`;
+  }
+  const ans=Q.revealed?`<div class="ans"><div class="a">✓ <mark>${esc(c.a)}</mark></div>${c.t?`<div class="trap"><b>Trap:</b> ${esc(c.t)}</div>`:''}${c.y?`<div class="why">${esc(c.y)}</div>`:''}${c.h?`<div class="hook">🗝 ${esc(c.h)}</div>`:''}
+   <div class="grades"><button class="btn" data-g="0">Again <kbd>1</kbd></button><button class="btn" data-g="1">Hard <kbd>2</kbd></button><button class="btn pri" data-g="2">Got it <kbd>3</kbd></button></div></div>`
+   :(S.f.mode==='mc'?'':`<button class="btn pri" id="rev">Show answer <kbd>Space</kbd></button>`);
+  body=`<div class="prog" aria-hidden="true"><i style="width:${pct}%"></i></div>
+  <article class="card" style="border-top:5px solid ${wc(w.id)}">
+   <div class="meta"><span><span class="dot" style="background:${wc(w.id)}"></span>D${w.id} · ${esc(r.name)}</span><span>${Q.i+1} of ${Q.ids.length}</span><span>Box ${box(c.id)}</span>${c.n?'<span class="tag new">New</span>':''}${c.m?'<span class="tag miss">You missed this</span>':''}</div>
+   <div class="muted" style="font-size:14px">${esc(r.topic)}</div>
+   <div class="q">${esc(c.q)}</div>${mid}${ans}
+  </article>`;
+ }
+ p.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">${esc(Q.label)}</h2>${Q.drill?'<button class="btn sm" id="back">Back to today</button>':''}</div>
+ ${Q.drill?'':`<div class="chips">${fchips}</div>`}<div class="chips">${mode}</div>${body}`;
+ p.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const v=b.dataset.f;S.f.w=isNaN(+v)?v:+v;save();Q=buildQueue();render()});
+ p.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.f.mode=b.dataset.m;save();Q.revealed=false;Q.opts=null;render()});
+ const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+ on('rev',reveal);on('back',()=>{Q=buildQueue();render()});on('weak',startWeak);on('walk',()=>show('palace'));
+ on('more',()=>{const t=today();S.newDay[t]=Math.max(0,(S.newDay[t]||0)-NEW_PER_DAY);save();Q=buildQueue();render()});
+ p.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>grade(+b.dataset.g));
+ p.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>pick(+b.dataset.o));
+}
+function reveal(){if(!Q||Q.i>=Q.ids.length)return;Q.revealed=true;render()}
+function pick(i){if(Q.revealed)return;Q.picked=Q.opts[i];Q.revealed=true;render()}
+function grade(g){
+ const id=Q.ids[Q.i], s={...st(id)}, t=today();
+ if(s.b===0){S.newDay[t]=(S.newDay[t]||0)+1}
+ if(S.f.mode==='mc'&&Q.picked&&Q.picked!==CI[id].a&&g===2)g=1; // wrong pick can't be "got it"
+ if(g===0){s.b=1;s.l=(s.l||0)+1}else if(g===1){s.b=Math.max(1,s.b)}else{s.b=s.b===0?2:Math.min(6,s.b+1)}
+ s.due=t+INT[s.b]; S.c[id]=s; S.log[t]=(S.log[t]||0)+1; save();
+ if(g===0&&!Q.drill)Q.ids.push(id); // see again this session
+ Q.i++;Q.revealed=false;Q.picked=null;Q.opts=null;render();
+}
+document.addEventListener('keydown',e=>{
+ if(tab!=='today'||!Q||e.target.tagName==='INPUT')return;
+ if(e.key===' '&&!Q.revealed&&S.f.mode!=='mc'){e.preventDefault();reveal()}
+ else if(Q.revealed&&['1','2','3'].includes(e.key))grade(+e.key-1);
+ else if(!Q.revealed&&S.f.mode==='mc'&&'abcd'.includes(e.key.toLowerCase())&&Q.opts){const i='abcd'.indexOf(e.key.toLowerCase());if(Q.opts[i])pick(i)}
+});
+// ---------- palace ----------
+let openRoom=null, query='';
+function roomBar(ids){const n=ids.length||1;const m=ids.filter(mastered).length,l=ids.filter(i=>box(i)>0&&!mastered(i)).length;return `<div class="bar" title="${m} mastered, ${l} learning, ${n-m-l} new"><i style="width:${m/n*100}%;background:var(--ok)"></i><i style="width:${l/n*100}%;background:var(--amber)"></i></div>`}
+function renderPalace(){
+ const p=$('p-palace');
+ if(openRoom){
+  const r=RM[openRoom], w=W[r.wing], cs=C.filter(c=>c.r===r.id);
+  p.innerHTML=`<button class="btn sm" id="pb">← All rooms</button>
+  <div style="margin-top:16px;border-left:6px solid ${wc(w.id)};padding-left:14px"><div class="muted">${esc(w.floor)} · Domain ${w.id} (${w.weight}%) · Skills ${esc(r.skills)}</div><h2 style="margin:4px 0">${esc(r.name)}</h2><p><b>${esc(r.topic)}</b></p><p class="hook">🗝 ${esc(r.anchor)}</p>
+  <div class="row"><button class="btn pri" id="drill">Drill all ${cs.length} cards</button></div></div>
+  <div class="list">${cs.map(listItem).join('')}</div>`;
+  $('pb').onclick=()=>{openRoom=null;render()};$('drill').onclick=()=>startRoom(r.id);return;
+ }
+ const ql=query.toLowerCase();
+ const hits=ql?C.filter(c=>(c.q+' '+c.a+' '+c.t+' '+c.y).toLowerCase().includes(ql)):[];
+ p.innerHTML=`<h2>Walk the palace</h2><p class="muted">Start on the ground floor and walk up. In every room, picture the anchor image first, then recall what sits there. The exam weight of each floor is shown next to it.</p>
+ <input class="search" id="q" type="search" placeholder="Search every card (e.g. RCU, visibility timeout, Guardrails)" value="${esc(query)}" aria-label="Search cards">
+ <div class="legend"><span><i class="sw" style="background:var(--ok)"></i>Mastered</span><span><i class="sw" style="background:var(--amber)"></i>Learning</span><span><i class="sw" style="background:var(--soft);border:1px solid var(--line)"></i>New</span></div>
+ ${ql?`<div class="list">${hits.slice(0,80).map(listItem).join('')||'<p>No matches.</p>'}</div>`:
+ D.wings.map(w=>{const rs=D.rooms.filter(r=>r.wing===w.id);const ids=C.filter(c=>RM[c.r].wing===w.id).map(c=>c.id);
+ return `<div class="floor"><h3><span class="dot" style="background:${wc(w.id)}"></span>Domain ${w.id}: ${esc(w.name)} <small>${w.weight}% of the exam · ${esc(w.floor)} · ${ids.length} cards</small></h3>${roomBar(ids)}<div class="grid" style="margin-top:10px">${rs.map(r=>{const rid=C.filter(c=>c.r===r.id).map(c=>c.id);const nn=C.filter(c=>c.r===r.id&&c.n).length;return `<button class="room" style="--wc:${wc(w.id)}" data-r="${r.id}"><b>${esc(r.name)}</b><span>${esc(r.topic)}</span><span>${rid.length} cards${nn?` · ${nn} new`:''}</span>${roomBar(rid)}</button>`}).join('')}</div></div>`}).join('')}`;
+ const q=$('q');q.oninput=()=>{query=q.value;render();const n=$('q');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
+ p.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{openRoom=b.dataset.r;render();window.scrollTo({top:0})});
+}
+function listItem(c){const r=RM[c.r];return `<div class="li" style="border-left:4px solid ${wc(r.wing)}"><div class="qq">${esc(c.q)} ${c.n?'<span class="tag new">New</span>':''}${c.m?' <span class="tag miss">Missed</span>':''}</div><div class="aa">→ ${esc(c.a)}</div>${c.t?`<div class="tt">Trap: ${esc(c.t)}</div>`:''}${c.y?`<div class="yy">${esc(c.y)}</div>`:''}<div class="yy">${esc(r.name)} · box ${box(c.id)}</div></div>`}
+// ---------- pairs ----------
+let pw=0,phide=true;
+function renderPairs(){
+ const p=$('p-pairs'); const ps=D.pairs.filter(x=>!pw||x.w===pw);
+ p.innerHTML=`<h2>Look-alike pairs</h2><p class="muted">The exam's favourite trick is offering the twin of the right answer. Say the difference out loud, then tap to check.</p>
+ <div class="chips">${[[0,'All'],...D.wings.map(w=>[w.id,'D'+w.id+' '+w.short])].map(([v,l])=>`<button class="chip" data-w="${v}" aria-pressed="${pw===v}">${esc(l)}</button>`).join('')}<button class="chip" id="ph" aria-pressed="${phide}">Hide differences</button></div>
+ <div class="pairs">${ps.map((x,i)=>`<div class="pair ${phide?'hide':''}" style="border-top:4px solid ${wc(x.w)}"><div class="ab">${esc(x.a)}<span class="vs">vs</span>${esc(x.b)} ${x.n?'<span class="tag new">New</span>':''}</div><div class="d" data-i="${i}">${esc(x.d)}</div></div>`).join('')}</div>`;
+ p.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{pw=+b.dataset.w;render()});
+ $('ph').onclick=()=>{phide=!phide;render()};
+ p.querySelectorAll('.pair.hide .d').forEach(d=>d.onclick=()=>d.parentElement.classList.remove('hide'));
+}
+// ---------- numbers ----------
+let nw=0,nhide=false;
+function renderNums(){
+ const p=$('p-nums'); const ns=D.nums.filter(x=>!nw||x.w===nw);
+ p.innerHTML=`<h2>Numbers to know cold</h2><p class="muted">Limits and defaults show up as both questions and distractors. Hide the numbers and test yourself.</p>
+ <div class="chips">${[[0,'All'],...D.wings.map(w=>[w.id,'D'+w.id+' '+w.short])].map(([v,l])=>`<button class="chip" data-w="${v}" aria-pressed="${nw===v}">${esc(l)}</button>`).join('')}<button class="chip" id="nh" aria-pressed="${nhide}">Hide numbers</button></div>
+ <div class="nums ${nhide?'hide':''}">${ns.map(x=>`<div class="num" style="border-left:4px solid ${wc(x.w)}"><b>${esc(x.n)}</b>${esc(x.d)}</div>`).join('')}</div>`;
+ p.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{nw=+b.dataset.w;render()});
+ $('nh').onclick=()=>{nhide=!nhide;render()};
+ p.querySelectorAll('.nums.hide .num b').forEach(b=>b.onclick=()=>b.style.filter='none');
+}
+// ---------- progress ----------
+function renderProgress(){
+ const p=$('p-progress'); const t=today();
+ const rows=D.wings.map(w=>{const ids=C.filter(c=>RM[c.r].wing===w.id).map(c=>c.id);const m=ids.filter(mastered).length,l=ids.filter(i=>box(i)>0).length;return `<tr><td><span class="dot" style="background:${wc(w.id)}"></span>D${w.id} ${esc(w.name)}</td><td>${w.weight}%</td><td>${l}/${ids.length}</td><td>${Math.round(m/ids.length*100)}%</td><td style="width:30%">${roomBar(ids)}</td></tr>`}).join('');
+ const boxes=[0,1,2,3,4,5,6].map(b=>C.filter(c=>box(c.id)===b).length);
+ const days=[];for(let d=t-13;d<=t;d++)days.push(S.log[d]||0);const mx=Math.max(1,...days);
+ const weakRooms=D.rooms.map(r=>{const ids=C.filter(c=>c.r===r.id).map(c=>c.id);const lap=ids.reduce((a,i)=>a+(st(i).l||0),0);return [r,lap]}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,6);
+ p.innerHTML=`<h2>Progress</h2><table><thead><tr><th>Domain</th><th>Exam</th><th>Learned</th><th>Mastered</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+ <div class="two" style="margin-top:26px"><div><h3>Leitner boxes</h3><table>${boxes.map((n,b)=>`<tr><td>${b===0?'New (not seen)':'Box '+b+(b>=4?' · mastered':'')}</td><td>${n}</td><td class="muted">${b?'back in '+INT[b]+' d':''}</td></tr>`).join('')}</table></div>
+ <div><h3>Last 14 days</h3><div class="days">${days.map(n=>`<i style="height:${n/mx*100}%" title="${n} reviews"></i>`).join('')}</div><p class="muted" style="margin-top:6px">${days.reduce((a,b)=>a+b,0)} reviews in 14 days</p>
+ <h3 style="margin-top:18px">Rooms you stumble in</h3>${weakRooms.length?`<ul>${weakRooms.map(([r,n])=>`<li><a href="#" data-r="${r.id}">${esc(r.name)}</a> · ${n} lapses</li>`).join('')}</ul>`:'<p class="muted">No lapses yet.</p>'}</div></div>
+ <div class="row" style="margin-top:26px"><button class="btn" id="exp">Copy progress</button><button class="btn" id="imp">Import progress</button><button class="btn" id="rst" style="color:var(--red)">Reset all progress</button></div>
+ <p class="muted" style="margin-top:10px">Progress is saved in this browser only. Copy it and import the saved file on another device.</p>`;
+ p.querySelectorAll('[data-r]').forEach(a=>a.onclick=e=>{e.preventDefault();openRoom=a.dataset.r;show('palace')});
+ $('rst').onclick=()=>{if(confirmReset()){S={c:{},log:{},newDay:{},f:S.f};save();Q=null;render()}};
+ $('exp').onclick=()=>{const t=JSON.stringify(S);const done=()=>{$('exp').textContent='Copied: paste into a .json file'};navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(done,()=>showTA(t)):showTA(t)};
+ $('imp').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=()=>{const f=i.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(o&&o.c){S=o;S.f=S.f||{w:0,mode:'recall'};S.newDay=S.newDay||{};S.log=S.log||{};save();Q=null;render()}}catch(e){}})};i.click()};
+}
+function showTA(t){const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='width:100%;max-width:760px;height:120px;margin-top:10px;font:12px monospace';$('p-progress').appendChild(a);a.select()}
+let resetArmed=false;
+function confirmReset(){if(resetArmed){resetArmed=false;return true}resetArmed=true;$('rst').textContent='Tap again to confirm reset';setTimeout(()=>{resetArmed=false;const b=$('rst');if(b)b.textContent='Reset all progress'},4000);return false}
+function render(){stats();({today:renderToday,palace:renderPalace,pairs:renderPairs,nums:renderNums,progress:renderProgress})[tab]()}
+render();
+})();
+</script>
+</body>
+</html>

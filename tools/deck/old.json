@@ -1,0 +1,3850 @@
+{
+"cards": [
+{
+"room": "d4-obs",
+"q": "Who issued API calls against Parameter Store",
+"a": "AWS CloudTrail",
+"trap": "Parameter Store access logs",
+"why": "The answer is CloudTrail. \"SSM Parameter Store access logs\" (in S3 or CloudWatch Logs) aren't a real feature, even though the test's explanation says they \"can be integrated\". Treat any option that invents a log feature for a service as suspect.",
+"hook": "Security desk sign-in book",
+"src": "Main palace"
+},
+{
+"room": "d4-obs",
+"q": "Audit: who made the call, when, from where",
+"a": "AWS CloudTrail",
+"trap": "CloudWatch metrics",
+"why": "CloudTrail vs CloudWatch: Who called which AWS API vs numbers over time and alarms.",
+"hook": "Security desk sign-in book",
+"src": "Main palace"
+},
+{
+"room": "d4-obs",
+"q": "Option invents a log feature for a service",
+"a": "Suspect it: likely a distractor",
+"trap": "",
+"why": "The answer is CloudTrail. \"SSM Parameter Store access logs\" (in S3 or CloudWatch Logs) aren't a real feature, even though the test's explanation says they \"can be integrated\". Treat any option that invents a log feature for a service as suspect.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-obs",
+"q": "Per-request client IP and latency at ALB",
+"a": "ALB access logs",
+"trap": "CloudWatch metrics",
+"why": "ALB request tracing only adds an X-Amzn-Trace-Id header. CloudWatch metrics are aggregates with no client IPs. Only access logs give per-request client IP + latency, and they're off by default.",
+"hook": "Front-door guest book",
+"src": "Main palace"
+},
+{
+"room": "d4-obs",
+"q": "ALB access logs, default state",
+"a": "Off: enable them first",
+"trap": "Always on",
+"why": "\"Always on\" is the trap here. This stem points to: Off: enable them first.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-obs",
+"q": "What ALB request tracing gives you",
+"a": "X-Amzn-Trace-Id header only",
+"trap": "Latency analysis",
+"why": "ALB request tracing only adds an X-Amzn-Trace-Id header. CloudWatch metrics are aggregates with no client IPs. Only access logs give per-request client IP + latency, and they're off by default.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-obs",
+"q": "Track a metric over time, alarms",
+"a": "CloudWatch metrics",
+"trap": "ALB access logs",
+"why": "ALB access logs vs CloudWatch metrics: Every request with client IP and latency vs aggregate numbers.",
+"hook": "Dashboard gauges",
+"src": "Main palace"
+},
+{
+"room": "d4-obs",
+"q": "Which ELB API calls were made, by whom",
+"a": "AWS CloudTrail",
+"trap": "ALB access logs",
+"why": "ALB access logs vs CloudTrail: User requests at the door vs Elastic Load Balancing API calls.",
+"hook": "Security desk sign-in book",
+"src": "Main palace"
+},
+{
+"room": "d4-obs",
+"q": "Trace across accounts, view centrally",
+"a": "X-Ray: daemon assumes role into central account",
+"trap": "CloudTrail",
+"why": "CloudTrail vs X-Ray: Audit of calls to AWS itself (lane 2) vs one user request's path (lane 1).",
+"hook": "GPS tracker on one request",
+"src": "Main palace"
+},
+{
+"room": "d4-obs",
+"q": "End-to-end request view, find the slow hop",
+"a": "AWS X-Ray (service map)",
+"trap": "CloudTrail",
+"why": "CloudTrail vs X-Ray: Audit of calls to AWS itself (lane 2) vs one user request's path (lane 1).",
+"hook": "GPS tracker on one request",
+"src": "Main palace"
+},
+{
+"room": "d4-obs",
+"q": "IP traffic to and from network interfaces",
+"a": "VPC Flow Logs",
+"trap": "X-Ray",
+"why": "X-Ray vs VPC Flow Logs: Request path through services vs IP packets accepted or rejected.",
+"hook": "Traffic counter on the road",
+"src": "Main palace"
+},
+{
+"room": "d4-obs",
+"q": "Near real-time stream of resource changes",
+"a": "Amazon EventBridge",
+"trap": "X-Ray",
+"why": "X-Ray vs EventBridge: Tracing and debugging vs events about resource changes.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-obs",
+"q": "X-Ray works on laptop, not on EC2",
+"a": "Check the daemon runs + instance role permissions",
+"trap": "X-Ray sampling",
+"why": "The answer is X-Ray sampling because the stem asks which does NOT help. It worked on the laptop because the local setup used personal credentials. On EC2 the daemon must be running and the instance role needs X-Ray write permission (e.g. xray:PutTraceSegments). CloudTrail shows the denied calls.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-obs",
+"q": "Which does NOT help debug missing traces",
+"a": "X-Ray sampling",
+"trap": "EC2 X-Ray daemon logs",
+"why": "The answer is X-Ray sampling because the stem asks which does NOT help. It worked on the laptop because the local setup used personal credentials. On EC2 the daemon must be running and the instance role needs X-Ray write permission (e.g. xray:PutTraceSegments). CloudTrail shows the denied calls.",
+"hook": "Volume knob, not a fix",
+"src": "Main palace"
+},
+{
+"room": "d4-obs",
+"q": "Where the X-Ray daemon listens",
+"a": "UDP port 2000",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-obs",
+"q": "Daemon's upload credentials on EC2",
+"a": "Instance profile role (e.g. xray:PutTraceSegments)",
+"trap": "",
+"why": "The answer is X-Ray sampling because the stem asks which does NOT help. It worked on the laptop because the local setup used personal credentials. On EC2 the daemon must be running and the instance role needs X-Ray write permission (e.g. xray:PutTraceSegments). CloudTrail shows the denied calls.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-obs",
+"q": "Is an X-Ray API call being denied?",
+"a": "Check CloudTrail",
+"trap": "X-Ray sampling",
+"why": "\"X-Ray sampling\" is the trap here. This stem points to: Check CloudTrail.",
+"hook": "Security desk sign-in book",
+"src": "Main palace"
+},
+{
+"room": "d4-obs",
+"q": "Control how many requests get traced",
+"a": "Sampling rules (no redeploy needed)",
+"trap": "",
+"why": "",
+"hook": "Volume knob",
+"src": "Main palace"
+},
+{
+"room": "d4-obs",
+"q": "Stem asks which does NOT",
+"a": "Circle the NOT before you pick",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-scale",
+"q": "SQS backlog spikes, ECS orders slow, low cost",
+"a": "Target tracking on backlog per instance",
+"trap": "ECS step scaling policy",
+"why": "Target tracking vs Step scaling: Picks step sizes itself (recommended) vs you manage alarms and steps.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-scale",
+"q": "Scale on ApproximateNumberOfMessagesVisible alone?",
+"a": "No: not proportional to fleet size",
+"trap": "Queue length as the target",
+"why": "ApproximateNumberOfMessagesVisible vs Backlog per instance: Raw queue length vs queue \u00f7 InService instances, set against a latency-based target.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-scale",
+"q": "How to compute backlog per instance",
+"a": "ApproximateNumberOfMessages \u00f7 InService instances",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-scale",
+"q": "Target value for backlog per instance",
+"a": "Acceptable latency \u00f7 avg time per message",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-scale",
+"q": "ECS scaling policy AWS recommends",
+"a": "Target tracking",
+"trap": "Step scaling",
+"why": "Target tracking vs Step scaling: Picks step sizes itself (recommended) vs you manage alarms and steps.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-scale",
+"q": "You create and manage the CloudWatch alarms",
+"a": "Step scaling (can combine with target tracking)",
+"trap": "Target tracking",
+"why": "Target tracking vs Step scaling: Picks step sizes itself (recommended) vs you manage alarms and steps.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-scale",
+"q": "Task placement strategies, spread across AZs",
+"a": "ECS service scheduler",
+"trap": "Scaling policy",
+"why": "ECS service scheduler vs Scaling policy: Places and runs tasks vs changes capacity with demand.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-scale",
+"q": "Docker swarm in an ECS scaling question",
+"a": "Distractor: container orchestration tool",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d1-msg",
+"q": "PutRecords: ProvisionedThroughputExceededException",
+"a": "Retry with exponential backoff",
+"trap": "Increase request frequency or size",
+"why": "File-level check: the test's first reference link is the ReadProvisionedThroughputExceeded page, but the stem's errors come from PutRecords writes. The answers (retry with exponential backoff; decrease request frequency or size) are unchanged.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d1-msg",
+"q": "Kinesis rate exceeded for a shard",
+"a": "Decrease frequency or size of requests",
+"trap": "Increase frequency or size",
+"why": "File-level check: the test's first reference link is the ReadProvisionedThroughputExceeded page, but the stem's errors come from PutRecords writes. The answers (retry with exponential backoff; decrease request frequency or size) are unchanged.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d1-msg",
+"q": "Stream needs more write throughput",
+"a": "Reshard: increase the number of shards",
+"trap": "Merge shards",
+"why": "Increase shards vs Merge shards: More write throughput vs fewer shards: wrong under throttling.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d1-msg",
+"q": "Load uneven across shards",
+"a": "Distribute writes evenly across shards",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d1-msg",
+"q": "PutRecords returns 200 but FailedRecordCount > 0",
+"a": "Failed records carry ErrorCode + ErrorMessage",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d1-msg",
+"q": "Producer write throttling: cut KCL consumers?",
+"a": "No: consumers are irrelevant here",
+"trap": "Decrease KCL consumers",
+"why": "Producers (PutRecords) vs KCL consumers: Write side, where the throttling is vs read side, irrelevant here.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d1-msg",
+"q": "Does PutRecords keep record order?",
+"a": "No: one failure doesn't stop the rest",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-perf",
+"q": "CPU-heavy Lambda, reduce average runtime",
+"a": "Set memory to the maximum",
+"trap": "Set CPU allocation to max",
+"why": "Memory setting vs \"CPU allocation\": The real knob, CPU scales with it vs a setting that doesn't exist.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-perf",
+"q": "Lambda \"CPU allocation\" setting",
+"a": "Doesn't exist: CPU scales with memory",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-perf",
+"q": "Memory for the equivalent of one vCPU",
+"a": "1,769 MB",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-perf",
+"q": "Deploy to more Regions for speed",
+"a": "No: adds no compute capacity",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-perf",
+"q": "Lambda layers to boost performance",
+"a": "No: layers share code, not compute",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d1-api",
+"q": "Public read API, daily data, improve performance",
+"a": "Enable API Gateway caching",
+"trap": "Usage plans + API keys",
+"why": "API caching vs Usage plans + API keys: Fewer backend calls, lower latency vs access, throttling and quotas.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d1-api",
+"q": "Throttle customers with limits and quotas",
+"a": "Usage plans + API keys",
+"trap": "API caching",
+"why": "API caching vs Usage plans + API keys: Fewer backend calls, lower latency vs access, throttling and quotas.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d1-api",
+"q": "API Gateway backed by ElastiCache Memcached",
+"a": "Distractor: not how API caching works",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d1-api",
+"q": "Gateway VPC endpoint",
+"a": "S3/DynamoDB access without IGW or NAT",
+"trap": "Speeds up your API",
+"why": "API caching vs Gateway VPC endpoint: Faster responses vs private access to S3 and DynamoDB.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d1-api",
+"q": "Format or reshape the response payload",
+"a": "API Gateway mapping templates",
+"trap": "Stage variables",
+"why": "Mapping templates vs Stage variables: Transform request or response payloads vs per-stage name-value config.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d1-api",
+"q": "Environment-like values per deployment stage",
+"a": "Stage variables",
+"trap": "Mapping templates",
+"why": "Mapping templates vs Stage variables: Transform request or response payloads vs per-stage name-value config.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d1-api",
+"q": "Lambda custom interceptor / interceptor shell script",
+"a": "Made-up options",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d3-iac",
+"q": "Pre-built serverless apps, deploy fast",
+"a": "AWS Serverless Application Repository (SAR)",
+"trap": "AWS Marketplace",
+"why": "SAR vs AWS Marketplace: Share and deploy pre-built serverless apps vs buy software from ISVs.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d3-iac",
+"q": "ISVs and resellers sell software",
+"a": "AWS Marketplace",
+"trap": "SAR",
+"why": "SAR vs AWS Marketplace: Share and deploy pre-built serverless apps vs buy software from ISVs.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d3-iac",
+"q": "Catalog of approved IT services, governance",
+"a": "AWS Service Catalog",
+"trap": "SAR",
+"why": "SAR vs AWS Service Catalog: Pre-built serverless apps vs a governed catalog of approved IT services.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d1-api",
+"q": "GraphQL API over several data sources",
+"a": "AWS AppSync",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-ec2",
+"q": "Targets unhealthy, site loads by instance IP",
+"a": "Health check route is misconfigured",
+"trap": "Attach Elastic IPs",
+"why": "\"Attach Elastic IPs\" and \"EBS volumes mounted wrong\" are the traps here. This stem points to: Health check route is misconfigured + Instance SG must allow the ALB's SG.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-ec2",
+"q": "Ports the ALB must reach on targets",
+"a": "Listener port and health check port",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-ec2",
+"q": "Elastic IPs for instances behind an ALB",
+"a": "Not needed",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-ec2",
+"q": "Web-app runtime not supported by ALB",
+"a": "Distractor: no such link",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-ec2",
+"q": "Privileges of a user data script",
+"a": "Root by default: no sudo needed",
+"trap": "No root privileges",
+"why": "Root by default vs No root privileges: User data runs as root, no sudo vs the wrong option.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-ec2",
+"q": "When user data runs by default",
+"a": "First boot only",
+"trap": "Every restart",
+"why": "User data: first boot vs User data: every restart: Default behaviour vs only if you configure it.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-ec2",
+"q": "Run user data on every restart",
+"a": "Possible, if you configure it",
+"trap": "Default behaviour",
+"why": "User data: first boot vs User data: every restart: Default behaviour vs only if you configure it.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-ec2",
+"q": "Change user data on a running instance",
+"a": "Not possible: you can only view it",
+"trap": "Use root user credentials",
+"why": "\"Use root user credentials\" is the trap here. This stem points to: Not possible: you can only view it.",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-ec2",
+"q": "Kinds of user data you can pass",
+"a": "Shell scripts and cloud-init directives",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d4-ec2",
+"q": "Owner of files that user data creates",
+"a": "root: change permissions in the script",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Main palace"
+},
+{
+"room": "d2-kms",
+"q": "Who stores the key and encrypts?",
+"a": "KMS keeps the key, encrypts data, returns ciphertext",
+"trap": "KMS sends the key to client",
+"why": "The test says KMS encrypts the data you send. Add: kms:Encrypt takes only up to 4 KB. Bigger data uses envelope encryption (GenerateDataKey). \"CMK\" is now called \"KMS key\"; the exam may use either.",
+"hook": "Vault with a slot",
+"src": "Security palace"
+},
+{
+"room": "d2-kms",
+"q": "Encrypt data bigger than 4 KB",
+"a": "Envelope encryption: GenerateDataKey",
+"trap": "kms:Encrypt the whole file",
+"why": "The test says KMS encrypts the data you send. Add: kms:Encrypt takes only up to 4 KB. Bigger data uses envelope encryption (GenerateDataKey). \"CMK\" is now called \"KMS key\"; the exam may use either.",
+"hook": "Slot fits only 4 KB",
+"src": "Security palace"
+},
+{
+"room": "d2-kms",
+"q": "After local encryption, the plaintext data key",
+"a": "Discard it; store the encrypted key with the data",
+"trap": "Keep the plaintext data key",
+"why": "",
+"hook": "Store both together",
+"src": "Security palace"
+},
+{
+"room": "d2-kms",
+"q": "Decrypt envelope-encrypted data",
+"a": "Send the encrypted data key to kms:Decrypt",
+"trap": "Ask KMS to export the key",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-kms",
+"q": "Exam says \"CMK\"",
+"a": "Same thing as a KMS key (renamed)",
+"trap": "A different key type",
+"why": "The test says KMS encrypts the data you send. Add: kms:Encrypt takes only up to 4 KB. Bigger data uses envelope encryption (GenerateDataKey). \"CMK\" is now called \"KMS key\"; the exam may use either.",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-kms",
+"q": "Bring your own key material",
+"a": "Import it once, then encrypt as needed",
+"trap": "Send the key every Encrypt call",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-kms",
+"q": "New key for every Encrypt call?",
+"a": "No. Turn on key rotation instead",
+"trap": "New KMS key per call",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-kms",
+"q": "Symmetric KMS key",
+"a": "One 256-bit key for encrypt and decrypt",
+"trap": "RSA key pair",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-kms",
+"q": "Asymmetric KMS key",
+"a": "RSA pair (encrypt or sign) or ECC pair (sign)",
+"trap": "One 256-bit symmetric key",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-kms",
+"q": "Kinds of KMS keys",
+"a": "Customer managed, AWS managed, AWS owned",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-kms",
+"q": "Where key material can come from",
+"a": "KMS, an AWS CloudHSM cluster, or imported",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-kms",
+"q": "Force one specific KMS key on uploads",
+"a": "s3:x-amz-server-side-encryption-aws-kms-key-id condition",
+"trap": "Encryption header condition alone",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-kms",
+"q": "SSE-KMS upload with no key-id header",
+"a": "S3 uses the AWS managed key",
+"trap": "Upload is rejected",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-kms",
+"q": "Header value for SSE-S3",
+"a": "x-amz-server-side-encryption: AES256",
+"trap": "aws:kms",
+"why": "",
+"hook": "S3 holds the key",
+"src": "Security palace"
+},
+{
+"room": "d2-kms",
+"q": "Header value for SSE-KMS",
+"a": "x-amz-server-side-encryption: aws:kms",
+"trap": "AES256",
+"why": "",
+"hook": "KMS holds the key",
+"src": "Security palace"
+},
+{
+"room": "d2-kms",
+"q": "Encryption key sent in request headers",
+"a": "SSE-C (sent with every request)",
+"trap": "SSE-S3",
+"why": "StringNotEquals on its own already denies a missing header; the Null statement just makes that explicit. A key sent in request headers is SSE-C, not SSE-S3. DSSE-KMS uses aws:kms:dsse.",
+"hook": "You hold the key",
+"src": "Security palace"
+},
+{
+"room": "d2-kms",
+"q": "Dual-layer KMS encryption value",
+"a": "aws:kms:dsse (DSSE-KMS)",
+"trap": "aws:kms",
+"why": "StringNotEquals on its own already denies a missing header; the Null statement just makes that explicit. A key sent in request headers is SSE-C, not SSE-S3. DSSE-KMS uses aws:kms:dsse.",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-kms",
+"q": "Reject uploads without the required encryption",
+"a": "Deny s3:PutObject + StringNotEquals",
+"trap": "Deny + StringEquals",
+"why": "The GetObject option fails twice: it is a download action, and \"aws:AES256\" is not a real value (SSE-S3 is AES256). Deny + StringEquals blocks exactly the compliant uploads.",
+"hook": "Deny anything that isn't X",
+"src": "Security palace"
+},
+{
+"room": "d2-kms",
+"q": "Deny + StringEquals on the wanted value",
+"a": "Backwards: blocks the compliant uploads",
+"trap": "Enforces encryption",
+"why": "The GetObject option fails twice: it is a download action, and \"aws:AES256\" is not a real value (SSE-S3 is AES256). Deny + StringEquals blocks exactly the compliant uploads.",
+"hook": "The backwards trap",
+"src": "Security palace"
+},
+{
+"room": "d2-kms",
+"q": "Deny when the header is missing",
+"a": "Null condition set to \"true\"",
+"trap": "StringNotEquals \"false\"",
+"why": "StringNotEquals on its own already denies a missing header; the Null statement just makes that explicit. A key sent in request headers is SSE-C, not SSE-S3. DSSE-KMS uses aws:kms:dsse.",
+"hook": "Null = nothing there",
+"src": "Security palace"
+},
+{
+"room": "d2-kms",
+"q": "Policy to guard uploads: which action?",
+"a": "s3:PutObject",
+"trap": "s3:GetObject",
+"why": "The GetObject option fails twice: it is a download action, and \"aws:AES256\" is not a real value (SSE-S3 is AES256). Deny + StringEquals blocks exactly the compliant uploads.",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-kms",
+"q": "Values sse:s3 or aws:AES256",
+"a": "Made up: not real header values",
+"trap": "Valid SSE-S3 value",
+"why": "The GetObject option fails twice: it is a download action, and \"aws:AES256\" is not a real value (SSE-S3 is AES256). Deny + StringEquals blocks exactly the compliant uploads.",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-kms",
+"q": "What SSE-S3 does",
+"a": "AES-256, unique key per object, key itself encrypted and rotated",
+"trap": "Key you can access",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-iam",
+"q": "Billing policy attached, console still hidden",
+"a": "Activate IAM user access to Billing console",
+"trap": "Another policy is blocking it",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-iam",
+"q": "How often to activate Billing access",
+"a": "Once",
+"trap": "Per user",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-iam",
+"q": "Create IAM users under Billing?",
+"a": "No. All IAM users live in the AWS account",
+"trap": "Create users in Billing",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-iam",
+"q": "Credential only root can create",
+"a": "CloudFront key pairs",
+"trap": "IAM user access keys",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-iam",
+"q": "Signer for signed URLs or cookies",
+"a": "Trusted key group (recommended)",
+"trap": "CloudFront key pair",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-iam",
+"q": "SSH into EC2",
+"a": "EC2 key pair (IAM user can create)",
+"trap": "Root user only",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-iam",
+"q": "Programmatic CLI or SDK calls",
+"a": "Access key ID + secret access key",
+"trap": "Needs root access",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-iam",
+"q": "One policy, a home folder per user",
+"a": "IAM policy variables (placeholders)",
+"trap": "IAM policy condition",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-iam",
+"q": "Principal element in an identity policy",
+"a": "Not allowed. Use in trust or resource policies",
+"trap": "Add Principal to user policy",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-iam",
+"q": "When a policy statement applies",
+"a": "Condition element",
+"trap": "Resource element",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-iam",
+"q": "Which objects a statement covers",
+"a": "Resource element (ARN)",
+"trap": "Principal element",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-audit",
+"q": "Bucket shared outside the organization",
+"a": "IAM Access Analyzer (external access)",
+"trap": "Access Advisor",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-audit",
+"q": "Policy grants access outside zone of trust",
+"a": "Access Analyzer active finding",
+"trap": "S3 Analytics",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-audit",
+"q": "Find unused roles, access keys, passwords",
+"a": "IAM Access Analyzer (unused access)",
+"trap": "AWS Trusted Advisor",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-audit",
+"q": "When a role was last used",
+"a": "IAM last-used timestamp (Access Advisor)",
+"trap": "Access Analyzer external findings",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-audit",
+"q": "Write once, read many; stop deletion",
+"a": "S3 Object Lock",
+"trap": "IAM Access Analyzer",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-audit",
+"q": "Access patterns to pick storage class",
+"a": "S3 Analytics (Storage Class Analysis)",
+"trap": "IAM Access Analyzer",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-audit",
+"q": "Best-practice checks: cost, security, limits",
+"a": "AWS Trusted Advisor",
+"trap": "Amazon Inspector",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-audit",
+"q": "Assess app vulnerabilities and exposure",
+"a": "Amazon Inspector",
+"trap": "AWS Security Hub",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-audit",
+"q": "One view against security standards",
+"a": "AWS Security Hub",
+"trap": "AWS Trusted Advisor",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-auth",
+"q": "API Gateway with 3rd-party authorization",
+"a": "Lambda authorizer",
+"trap": "Cognito User Pools",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-auth",
+"q": "Bearer token logic (OAuth, SAML)",
+"a": "Lambda authorizer (was custom authorizer)",
+"trap": "IAM permissions with SigV4",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-auth",
+"q": "Add auth info to AWS HTTP requests",
+"a": "Signature Version 4 (SigV4)",
+"trap": "Lambda authorizer",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-auth",
+"q": "\"API Gateway User Pools\"",
+"a": "Made up: distractor",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-auth",
+"q": "App sign-in that returns a JWT",
+"a": "Cognito User Pools",
+"trap": "Cognito Identity Pools",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-auth",
+"q": "User pool token types",
+"a": "ID, access and refresh tokens (OIDC)",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-auth",
+"q": "Temporary AWS creds for S3 or DynamoDB",
+"a": "Cognito Identity Pools",
+"trap": "Cognito User Pools",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-auth",
+"q": "Anonymous guest access to AWS",
+"a": "Cognito Identity Pools",
+"trap": "Cognito User Pools",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-auth",
+"q": "Sync user data across devices",
+"a": "Cognito Sync",
+"trap": "Cognito Identity Pools",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-secrets",
+"q": "Store and auto-rotate RDS credentials",
+"a": "AWS Secrets Manager",
+"trap": "SSM Parameter Store",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-secrets",
+"q": "Hierarchical config and secrets, no rotation",
+"a": "SSM Parameter Store",
+"trap": "KMS",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-secrets",
+"q": "Create and control crypto keys",
+"a": "AWS KMS",
+"trap": "Secrets Manager",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-secrets",
+"q": "Deploy SSL/TLS certs in a supported Region",
+"a": "AWS Certificate Manager (free, auto-renews)",
+"trap": "AWS Secrets Manager",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-secrets",
+"q": "HTTPS in a Region ACM doesn't support",
+"a": "IAM certificate store",
+"trap": "AWS CloudFormation",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-secrets",
+"q": "Certificates in the IAM store",
+"a": "External CA only; no IAM console management",
+"trap": "Upload an ACM certificate",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-net",
+"q": "SG and NACL inbound open, still no connection",
+"a": "NACL is stateless: allow outbound ephemeral ports",
+"trap": "NACL stateful, SG stateless",
+"why": "Ignore the test's claim that network ACL rules can't be modified from the command line: they can. The real lesson: security groups are stateful, NACLs are stateless.",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-net",
+"q": "Return traffic allowed automatically",
+"a": "Security group (stateful)",
+"trap": "Network ACL",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-net",
+"q": "Client source port range",
+"a": "Ephemeral ports 1024\u201365535",
+"trap": "The service port",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-net",
+"q": "Default network ACL",
+"a": "Allows all inbound and outbound",
+"trap": "Denies all traffic",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-net",
+"q": "Accept traffic from the internet",
+"a": "Route through an internet gateway",
+"trap": "Virtual private gateway",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-net",
+"q": "Traffic over VPN or Direct Connect",
+"a": "Route through a virtual private gateway",
+"trap": "Internet gateway",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-net",
+"q": "Editing NACL rules from the CLI",
+"a": "Supported (the test's claim is wrong)",
+"trap": "Erratic, blocked rules",
+"why": "Ignore the test's claim that network ACL rules can't be modified from the command line: they can. The real lesson: security groups are stateful, NACLs are stateless.",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-net",
+"q": "IAM role in a security group",
+"a": "Made up: distractor",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-net",
+"q": "Serve users by location; restrict by country",
+"a": "Route 53 geolocation routing",
+"trap": "Latency routing",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-net",
+"q": "Location not covered, no default record",
+"a": "Route 53 returns \"no answer\"",
+"trap": "Nearest record answers",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-net",
+"q": "Serve from the lowest-latency Region",
+"a": "Latency routing",
+"trap": "Geolocation routing",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-net",
+"q": "Split traffic in set proportions",
+"a": "Weighted routing",
+"trap": "Failover routing",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d2-net",
+"q": "Primary if healthy, else backup",
+"a": "Failover routing",
+"trap": "Weighted routing",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d4-ec2",
+"q": "Single-tenant hardware, most cost-effective",
+"a": "Dedicated Instances",
+"trap": "Dedicated Hosts",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d4-ec2",
+"q": "Own licenses, control instance placement",
+"a": "Dedicated Hosts",
+"trap": "Dedicated Instances",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d4-ec2",
+"q": "Unused capacity below On-Demand price",
+"a": "Spot Instances (not single tenant)",
+"trap": "Dedicated Instances",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d4-ec2",
+"q": "Pay by the second, no commitment",
+"a": "On-Demand Instances",
+"trap": "Spot Instances",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d3-lambda",
+"q": "Send 10% of traffic to new Lambda code",
+"a": "Alias with weighted routing to the new version",
+"trap": "Alias pointing to another alias",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d3-lambda",
+"q": "Roll back a Lambda release fast",
+"a": "Point the alias back to the current version",
+"trap": "Redeploy by version ARN",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d3-lambda",
+"q": "Lock Lambda code and settings",
+"a": "Publish a version",
+"trap": "Edit the published version",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d3-lambda",
+"q": "What a Lambda alias can point to",
+"a": "A version only, never another alias",
+"trap": "Another alias",
+"why": "",
+"hook": "",
+"src": "Security palace"
+},
+{
+"room": "d3-eb",
+"q": "Quickest deploy, short outage is acceptable",
+"a": "All at once",
+"trap": "Immutable",
+"why": "",
+"hook": "Flip the light switch",
+"src": "Deployment palace"
+},
+{
+"room": "d3-eb",
+"q": "Some old, some new, no extra cost",
+"a": "Rolling",
+"trap": "Rolling with additional batches",
+"why": "",
+"hook": "One floor at a time",
+"src": "Deployment palace"
+},
+{
+"room": "d3-eb",
+"q": "Rolling: capacity during the deploy",
+"a": "Reduced by one batch; longer deploy time",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-eb",
+"q": "High traffic, full capacity, cost-effective",
+"a": "Rolling with additional batch",
+"trap": "Immutable (doubles the fleet)",
+"why": "Immutable also keeps full capacity, but it doubles the fleet. \"Cost-effective\" is what makes Rolling with additional batch the answer.",
+"hook": "Rent extra rooms first",
+"src": "Deployment palace"
+},
+{
+"room": "d3-eb",
+"q": "Safest deploy, quick rollback, new instances",
+"a": "Immutable",
+"trap": "Rolling",
+"why": "",
+"hook": "New hotel next door",
+"src": "Deployment palace"
+},
+{
+"room": "d3-eb",
+"q": "Second Auto Scaling group beside the old version",
+"a": "Immutable update",
+"trap": "Rolling with additional batch",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-eb",
+"q": "Send a % of traffic to new version",
+"a": "Traffic splitting (canary testing)",
+"trap": "Immutable",
+"why": "",
+"hook": "Send test guests first",
+"src": "Deployment palace"
+},
+{
+"room": "d3-eb",
+"q": "All EC2 burst balances lost after deploy",
+"a": "Immutable or traffic splitting",
+"trap": "Rolling deployment",
+"why": "",
+"hook": "New house, lost savings jar",
+"src": "Deployment palace"
+},
+{
+"room": "d3-eb",
+"q": "Updates that replace every instance",
+"a": "Managed platform updates (instance replacement on), immutable, traffic splitting",
+"trap": "All at once",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-eb",
+"q": "Rolling deploy fails after some batches",
+"a": "Completed batches run new; pending batches run old",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-eb",
+"q": "Terminate instances from a failed rolling deploy",
+"a": "Replaced, running the most recent successful deployment",
+"trap": "Pick the version in the console",
+"why": "\"Most recent successful deployment\" means the last deployment that fully succeeded, not the half-finished one. Beanstalk heals to a known-good version without you choosing one.",
+"hook": "Heals to known-good",
+"src": "Deployment palace"
+},
+{
+"room": "d3-eb",
+"q": "Which version each instance is running",
+"a": "Health page: deployment ID per instance",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-eb",
+"q": "Rolling batch and the load balancer",
+"a": "Detach, drain connections (if enabled), deploy, reattach",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-eb",
+"q": "Just write code, no provisioning, on EC2",
+"a": "Elastic Beanstalk",
+"trap": "Serverless Application Model",
+"why": "",
+"hook": "Managed home for your app",
+"src": "Deployment palace"
+},
+{
+"room": "d3-eb",
+"q": "What Beanstalk handles for you",
+"a": "Capacity, load balancing, scaling, health monitoring",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-eb",
+"q": "Versions running in one environment",
+"a": "One application version at a time",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-eb",
+"q": "Database must survive redeploys and termination",
+"a": "RDS created outside, linked by environment variables",
+"trap": "RDS defined in .ebextensions/",
+"why": "Rule of thumb: must keep it \u2192 create it outside Beanstalk and pass it in through environment variables; can lose it \u2192 .ebextensions/. Beanstalk creates .ebextensions resources with CloudFormation behind the scenes.",
+"hook": "Keep it? Outside.",
+"src": "Deployment palace"
+},
+{
+"room": "d3-eb",
+"q": "Disposable data, recreated each deployment",
+"a": "Define it in .ebextensions/ (e.g. ElastiCache)",
+"trap": "External, via environment variables",
+"why": "Rule of thumb: must keep it \u2192 create it outside Beanstalk and pass it in through environment variables; can lose it \u2192 .ebextensions/. Beanstalk creates .ebextensions resources with CloudFormation behind the scenes.",
+"hook": "Can lose it? Inside.",
+"src": "Deployment palace"
+},
+{
+"room": "d3-eb",
+"q": ".ebextensions resources when the environment terminates",
+"a": "Deleted with the environment",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-eb",
+"q": "Several environments share one database",
+"a": "External RDS + extra security group on the Auto Scaling group",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-eb",
+"q": "Bundle ElastiCache with the source code",
+"a": "Impossible: it's an AWS service",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-eb",
+"q": "Swap URLs between two whole environments",
+"a": "Blue/green: separate environment + CNAME swap",
+"trap": "A deployment policy",
+"why": "Beanstalk blue/green is a separate environment plus a CNAME (URL) swap, not a deployment policy. CodeDeploy wins when the stem asks for full control over the deployment steps.",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "Invalid section in a CloudFormation template",
+"a": "'Dependencies': no such section",
+"trap": "'Conditions' section",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "Only required template section",
+"a": "Resources",
+"trap": "Parameters",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "Create resources only for prod, not test",
+"a": "Conditions section",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "Pass values in at create or update",
+"a": "Parameters section",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "Section that can't use Conditions",
+"a": "Parameters",
+"trap": "Outputs",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "Where Conditions can be attached",
+"a": "Resources and Outputs only",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "Account number the stack runs in",
+"a": "AWS::AccountId",
+"trap": "AWS::StackName",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "Region the stack is created in",
+"a": "AWS::Region",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "Remove a property inside Fn::If",
+"a": "AWS::NoValue",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "Stack name given to create-stack",
+"a": "AWS::StackName",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "Declare pseudo parameters in the template?",
+"a": "No: predefined, used with Ref",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "Same export name clashes in one Region",
+"a": "Exported output names unique within a Region",
+"trap": "Unique across all Regions",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "Import a value into another stack",
+"a": "Outputs section export (cross-stack reference)",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "Same resources in many Regions, no extra code",
+"a": "StackSets: create-stack-set",
+"trap": "Lambda per Region creates stacks",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "AWS Organizations template for resources",
+"a": "Doesn't exist: Organizations manages accounts",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "NOT a valid SAM resource type",
+"a": "AWS::Serverless::UserPool (user pools are Cognito)",
+"trap": "AWS::Serverless::SimpleTable",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "Valid AWS::Serverless:: resource types",
+"a": "Api, Application, Function, HttpApi, LayerVersion, SimpleTable, StateMachine",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "SAM: Lambda + execution role + event sources",
+"a": "AWS::Serverless::Function",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "SAM: DynamoDB table, single-attribute primary key",
+"a": "AWS::Serverless::SimpleTable",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "SAM: API Gateway resources and methods",
+"a": "AWS::Serverless::Api",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "Infrastructure in Python, .NET or JavaScript",
+"a": "AWS CDK",
+"trap": "AWS SAM",
+"why": "The test's \"SAM\" paragraph actually describes the Serverless Application Repository, a different service. The real contrast: SAM = concise declarative templates; CDK = familiar programming languages.",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "Concise declarative serverless templates",
+"a": "AWS SAM",
+"trap": "AWS CDK",
+"why": "The test's \"SAM\" paragraph actually describes the Serverless Application Repository, a different service. The real contrast: SAM = concise declarative templates; CDK = familiar programming languages.",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "Store and share reusable serverless apps",
+"a": "Serverless Application Repository",
+"trap": "AWS SAM",
+"why": "The test's \"SAM\" paragraph actually describes the Serverless Application Repository, a different service. The real contrast: SAM = concise declarative templates; CDK = familiar programming languages.",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "What CDK provisions through",
+"a": "Compiles to CloudFormation templates",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "CDK preconfigured high-level components",
+"a": "Constructs",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "Correct CDK workflow order",
+"a": "Init \u2192 add code \u2192 build (optional) \u2192 synth \u2192 deploy",
+"trap": "Build after deploy",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "Create a CDK app from a template",
+"a": "cdk init (app template + language)",
+"trap": "A CloudFormation template",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "Catch logical errors in resource definitions",
+"a": "Synthesize: cdk synth",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "Deploy CDK stacks to your account",
+"a": "cdk deploy (synthesizes first)",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-iac",
+"q": "Web app on EC2: use SAM?",
+"a": "No: SAM is for serverless apps",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-cicd",
+"q": "Build ran too long, dependency issue",
+"a": "Enable CodeBuild timeouts",
+"trap": "Amazon CloudWatch",
+"why": "The answer (enable CodeBuild timeouts) is unchanged, but the test's explanation describes the build QUEUE timeout (5 min\u20138 h, default 8 h). The question is about the BUILD timeout, a different setting: don't use the queue figures for it.",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-cicd",
+"q": "Queued build doesn't start in time",
+"a": "Removed from the queue (queue timeout)",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-cicd",
+"q": "Concurrent build limit reached",
+"a": "Builds queue (max 5\u00d7 the concurrent limit)",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-cicd",
+"q": "Credential NOT supported for CodeCommit",
+"a": "IAM username and password",
+"trap": "AWS access keys",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-cicd",
+"q": "CodeCommit over HTTPS with user name and password",
+"a": "Git credentials (IAM-generated)",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-cicd",
+"q": "CodeCommit over SSH",
+"a": "SSH keys associated with your IAM user",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-cicd",
+"q": "CodeCommit with the CLI credential helper",
+"a": "AWS access keys (HTTPS)",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-cicd",
+"q": "Full control of blue/green on an EC2 fleet",
+"a": "CodeDeploy",
+"trap": "Elastic Beanstalk",
+"why": "Beanstalk blue/green is a separate environment plus a CNAME (URL) swap, not a deployment policy. CodeDeploy wins when the stem asks for full control over the deployment steps.",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-cicd",
+"q": "Compile, test, package; no deploying",
+"a": "CodeBuild",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-cicd",
+"q": "Automate build, test, deploy on every change",
+"a": "CodePipeline (can't deploy by itself)",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d3-cicd",
+"q": "Deploy to an instance, but provision it?",
+"a": "CodeDeploy can't provision instances",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Deployment palace"
+},
+{
+"room": "d2-net",
+"q": "Point www at a third-party domain",
+"a": "CNAME record",
+"trap": "Alias record",
+"why": "The test's claim that an Alias \"cannot map one domain to another\" is too strong: an Alias can point to another record in the same hosted zone. Still pick CNAME, because the target is a third-party domain. A CNAME can't be used at the zone apex.",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d2-net",
+"q": "Record at the zone apex (example.com)",
+"a": "No CNAME at the apex: subdomains only",
+"trap": "CNAME on example.com",
+"why": "The test's claim that an Alias \"cannot map one domain to another\" is too strong: an Alias can point to another record in the same hosted zone. Still pick CNAME, because the target is a third-party domain. A CNAME can't be used at the zone apex.",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d2-net",
+"q": "Map a name to an IP address",
+"a": "A record",
+"trap": "CNAME record",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d2-net",
+"q": "Resolve an IP back to a hostname",
+"a": "PTR record (reverse DNS)",
+"trap": "A record",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d2-net",
+"q": "Route to CloudFront or an S3 bucket",
+"a": "Alias record",
+"trap": "PTR record",
+"why": "The test's claim that an Alias \"cannot map one domain to another\" is too strong: an Alias can point to another record in the same hosted zone. Still pick CNAME, because the target is a third-party domain. A CNAME can't be used at the zone apex.",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d4-scale",
+"q": "Targets need no public IP addresses",
+"a": "ELB separates public from private traffic",
+"trap": "LB uses instances' public IPs",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d4-scale",
+"q": "Fault tolerance across Availability Zones",
+"a": "ELB: highly available system",
+"trap": "Better vertical scalability",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d4-scale",
+"q": "Scale out behind a load balancer",
+"a": "Horizontal scaling with Auto Scaling groups",
+"trap": "Vertical scaling",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d4-scale",
+"q": "One load balancer across Regions",
+"a": "Not possible: targets in one Region only",
+"trap": "Multi-Region ELB targets",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d4-scale",
+"q": "Stop traffic to unhealthy targets",
+"a": "ELB health checks: route only to healthy targets",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d4-scale",
+"q": "What can sit behind a load balancer",
+"a": "EC2, containers, IP addresses, Lambda",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d4-scale",
+"q": "Elastic Load Balancing types",
+"a": "ALB, NLB, Classic (+ Gateway LB)",
+"trap": "",
+"why": "The explanation lists three load balancer types. Gateway Load Balancer is a fourth. The two correct answers don't change.",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d4-scale",
+"q": "Cross-zone ON, 2 + 8 instances",
+"a": "10% to every instance",
+"trap": "25% each in AZ1",
+"why": "ALB cross-zone load balancing is on by default but can be turned off per target group. NLB and GWLB have it off by default. The 10% vs 25% maths is unchanged.",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d4-scale",
+"q": "Cross-zone OFF, 2 instances in AZ1",
+"a": "25% each (AZ1's 50% split two ways)",
+"trap": "10% each",
+"why": "ALB cross-zone load balancing is on by default but can be turned off per target group. NLB and GWLB have it off by default. The 10% vs 25% maths is unchanged.",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d4-scale",
+"q": "ALB cross-zone load balancing default",
+"a": "On by default (can turn off per target group)",
+"trap": "Always on, can't change",
+"why": "ALB cross-zone load balancing is on by default but can be turned off per target group. NLB and GWLB have it off by default. The 10% vs 25% maths is unchanged.",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d4-scale",
+"q": "ASG spanning multiple Regions",
+"a": "Not possible: one Region only",
+"trap": "Enable the ASG in every Region",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d4-scale",
+"q": "ASG instances in only one AZ?",
+"a": "No: one or more AZs in one Region",
+"trap": "Only one AZ per group",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d4-scale",
+"q": "AZ fails, then recovers (ASG)",
+"a": "Launches in healthy AZs, then rebalances evenly",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d4-scale",
+"q": "ASG in a VPC launches into",
+"a": "Subnets you choose",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-ddb",
+"q": "Fetch one item by name + version",
+"a": "PK = name, SK = version \u2192 GetItem",
+"trap": "PK = category, SK = version",
+"why": "",
+"hook": "Shelf + position",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-ddb",
+"q": "Fetch all items sharing a name",
+"a": "Query on the partition key",
+"trap": "Scan the whole table",
+"why": "",
+"hook": "Know the shelf",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-ddb",
+"q": "Query by a non-key attribute (category)",
+"a": "Global secondary index (GSI)",
+"trap": "RDS table, name as PK",
+"why": "",
+"hook": "Second library",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-ddb",
+"q": "Add an index to an existing table",
+"a": "GSI: can be added any time",
+"trap": "LSI",
+"why": "",
+"hook": "Second library",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-ddb",
+"q": "Index with strongly consistent reads",
+"a": "LSI: define at table creation",
+"trap": "GSI",
+"why": "",
+"hook": "Same shelf, re-sorted",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-ddb",
+"q": "Attributes differ from item to item",
+"a": "DynamoDB (schemaless items)",
+"trap": "Fixed-column RDS table",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-data",
+"q": "Permanently store data in Memcached",
+"a": "No: a cache isn't a database",
+"trap": "ElastiCache as system of record",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-data",
+"q": "Read-heavy SQL, least effort now and later",
+"a": "RDS read replicas + replica endpoint",
+"trap": "ElastiCache in front of RDS",
+"why": "The single Multi-AZ standby can't serve reads, but a Multi-AZ DB cluster has readable standbys. Read every word of the stem.",
+"hook": "Photocopy for readers",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-data",
+"q": "Send reads to the Multi-AZ standby",
+"a": "Not possible with a single standby",
+"trap": "Standby instance endpoint",
+"why": "The single Multi-AZ standby can't serve reads, but a Multi-AZ DB cluster has readable standbys. Read every word of the stem.",
+"hook": "Understudy backstage",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-data",
+"q": "Reads from a Multi-AZ DB cluster",
+"a": "Readable standbys",
+"trap": "Single-standby rules",
+"why": "The single Multi-AZ standby can't serve reads, but a Multi-AZ DB cluster has readable standbys. Read every word of the stem.",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-data",
+"q": "SQL queries against Redis or Memcached",
+"a": "Not possible: key-value caches",
+"trap": "ElastiCache for SQL reads",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-data",
+"q": "Standby vs replica replication",
+"a": "Standby synchronous \u00b7 replica asynchronous",
+"trap": "Replica is synchronous",
+"why": "",
+"hook": "Synced understudy, lagging photocopy",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-ddb",
+"q": "Duplicate requests, retries, no inconsistency",
+"a": "Store request ID in DynamoDB; check first",
+"trap": "Client error on duplicates",
+"why": "Use a conditional write (attribute_not_exists) so the check and the save happen in one atomic step. Return the stored result, never an error.",
+"hook": "Lift button",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-ddb",
+"q": "Two duplicates arrive at once",
+"a": "Conditional write: attribute_not_exists",
+"trap": "Separate read, then write",
+"why": "Use a conditional write (attribute_not_exists) so the check and the save happen in one atomic step. Return the stored result, never an error.",
+"hook": "Check + save atomically",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-ddb",
+"q": "Ready-made Lambda idempotency",
+"a": "Powertools for AWS Lambda idempotency utility",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-ddb",
+"q": "Idempotency store must not lose data",
+"a": "DynamoDB (backups, point-in-time recovery)",
+"trap": "ElastiCache for Memcached",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-ddb",
+"q": "Random spikes of write traffic",
+"a": "DynamoDB (scales horizontally)",
+"trap": "RDS MySQL (scales vertically)",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-ddb",
+"q": "Restore a table to any second",
+"a": "Point-in-time recovery (35 days)",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-ddb",
+"q": "Automatically expire items after one week",
+"a": "DynamoDB TTL",
+"trap": "Lambda + EventBridge cleanup",
+"why": "TTL takes a Number in epoch seconds. Deletion isn't instant (usually within a few days), so filter out expired items.",
+"hook": "Milk use-by date",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-ddb",
+"q": "Format of the TTL attribute",
+"a": "Number, Unix epoch seconds",
+"trap": "ISO-8601 date string",
+"why": "TTL takes a Number in epoch seconds. Deletion isn't instant (usually within a few days), so filter out expired items.",
+"hook": "Use-by date stamp",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-ddb",
+"q": "Cost of TTL deletions",
+"a": "Free: no write throughput used",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-ddb",
+"q": "Archive items as TTL deletes them",
+"a": "DynamoDB Streams \u2192 Lambda \u2192 S3",
+"trap": "TTL alone",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-ddb",
+"q": "Microsecond reads on DynamoDB",
+"a": "DAX (in-memory cache)",
+"trap": "DynamoDB Streams",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-ddb",
+"q": "Changelog of every table change",
+"a": "DynamoDB Streams",
+"trap": "DAX",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-msg",
+"q": "Delete the queue and all its messages",
+"a": "DeleteQueue",
+"trap": "PurgeQueue",
+"why": "The answer is DeleteQueue. The explanation's reference link wrongly points to the RemovePermission page. Ignore the link.",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-msg",
+"q": "Empty the messages, keep the queue",
+"a": "PurgeQueue",
+"trap": "DeleteQueue",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-msg",
+"q": "\"RemoveQueue\" API",
+"a": "Doesn't exist: distractor",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-msg",
+"q": "Revoke a queue policy statement by label",
+"a": "RemovePermission",
+"trap": "RemoveQueue",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-msg",
+"q": "Requests during the 60 s deletion",
+"a": "May succeed, but gone after 60 s",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-msg",
+"q": "Reuse a deleted queue's name",
+"a": "Wait at least 60 seconds",
+"trap": "Recreate it immediately",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-msg",
+"q": "Turn a standard queue into FIFO",
+"a": "Not possible: create a new FIFO queue",
+"trap": "Change the queue type",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-msg",
+"q": "Default visibility timeout",
+"a": "30 seconds (0\u201343,200 allowed)",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-msg",
+"q": "Delay delivery of every message",
+"a": "DelaySeconds",
+"trap": "MessageRetentionPeriod",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-msg",
+"q": "How long SQS keeps a message",
+"a": "MessageRetentionPeriod",
+"trap": "DelaySeconds",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-msg",
+"q": "Dead-letter queue for a FIFO queue",
+"a": "Must be FIFO (standard \u2192 standard)",
+"trap": "Standard DLQ for a FIFO queue",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-msg",
+"q": "Queue tag keys and case",
+"a": "Case-sensitive; same key overwrites",
+"trap": "Tags are case-insensitive",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-msg",
+"q": "Tag a queue when creating it",
+"a": "sqs:CreateQueue + sqs:TagQueue",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-iac",
+"q": "Right AMI per Region, one template",
+"a": "Mappings + !FindInMap + AWS::Region",
+"trap": "A Parameter per Region",
+"why": "",
+"hook": "Cinema seat",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-iac",
+"q": "How many !FindInMap arguments",
+"a": "3: MapName, TopLevelKey, SecondLevelKey",
+"trap": "2 or 4 arguments",
+"why": "",
+"hook": "Hall, row, seat",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-iac",
+"q": "Current Region inside a template",
+"a": "!Ref 'AWS::Region' (pseudo parameter)",
+"trap": "Hard-coded Region name",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-iac",
+"q": "Value typed in at deploy time",
+"a": "Parameters",
+"trap": "Mappings",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-iac",
+"q": "Values known in advance, picked automatically",
+"a": "Mappings",
+"trap": "Parameters",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-iac",
+"q": "A resource's ID or a parameter's value",
+"a": "!Ref",
+"trap": "!GetAtt",
+"why": "",
+"hook": "Point at it",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-iac",
+"q": "A resource's ARN or DNS name",
+"a": "!GetAtt Resource.Attribute",
+"trap": "!Ref",
+"why": "",
+"hook": "Get one detail",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-iac",
+"q": "Insert values into a string",
+"a": "!Sub with ${...}",
+"trap": "",
+"why": "",
+"hook": "Fill in the blanks",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-iac",
+"q": "Use a value from another stack",
+"a": "Outputs Export + !ImportValue",
+"trap": "",
+"why": "",
+"hook": "Borrow from a neighbour",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-iac",
+"q": "Pick a value by condition",
+"a": "Conditions + !If",
+"trap": "",
+"why": "",
+"hook": "Fork in the road",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-iac",
+"q": "Omit a property entirely",
+"a": "AWS::NoValue",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-iac",
+"q": "Transform: AWS::Serverless-2016-10-31",
+"a": "SAM template, expanded to CloudFormation",
+"trap": "Intrinsic function",
+"why": "",
+"hook": "Shorthand notes",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-iac",
+"q": "Shorthand for functions, APIs, event mappings",
+"a": "AWS SAM",
+"trap": "",
+"why": "",
+"hook": "Shorthand notes",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-iac",
+"q": "Where CloudFormation parameters go",
+"a": "Parameters section",
+"trap": "Transform section",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-iac",
+"q": "Starts with Fn:: or !",
+"a": "Intrinsic function",
+"trap": "Transform section",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-iac",
+"q": "Lambda in plain CloudFormation",
+"a": "AWS::Lambda::Function",
+"trap": "The Transform section",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-iac",
+"q": "Run a function locally",
+"a": "sam local invoke (Docker)",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-iac",
+"q": "SAM build-and-ship workflow",
+"a": "sam build \u2192 sam deploy",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-iac",
+"q": "Upload code to S3, then change set",
+"a": "sam package / deploy = aws cloudformation package / deploy",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-iac",
+"q": "IAM for SAM functions without hand-writing",
+"a": "Policy templates (DynamoDBCrudPolicy, S3ReadPolicy)",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-lambda",
+"q": "10% of Lambda traffic, then the rest",
+"a": "AutoPublishAlias + Canary10Percent5Minutes",
+"trap": "Linear10PercentEvery1Minute",
+"why": "",
+"hook": "Small slice, then all",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-lambda",
+"q": "Shift Lambda traffic in equal steps",
+"a": "Linear10PercentEvery1Minute",
+"trap": "Canary10Percent5Minutes",
+"why": "",
+"hook": "Equal steps",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-lambda",
+"q": "Switch all Lambda traffic at once",
+"a": "AllAtOnce",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-lambda",
+"q": "What shifts SAM Lambda traffic",
+"a": "CodeDeploy, via DeploymentPreference",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-eb",
+"q": "Customise Beanstalk from the source bundle",
+"a": ".ebextensions/<name>.config",
+"trap": ".config/<name>.ebextensions",
+"why": "",
+"hook": "Folder first, file second",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-eb",
+"q": "Format of Beanstalk config files",
+"a": "YAML or JSON with a .config extension",
+"trap": "",
+"why": "",
+"hook": "Folder first, file second",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-eb",
+"q": "EB CLI settings on your machine",
+"a": ".elasticbeanstalk/config.yml",
+"trap": ".ebextensions/*.config",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-eb",
+"q": "Set environment variables in Beanstalk config",
+"a": "option_settings key",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-eb",
+"q": "Install packages via Beanstalk config",
+"a": "packages key",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-eb",
+"q": "Scheduled tasks in a worker environment",
+"a": "cron.yaml",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-eb",
+"q": "Deploy hook scripts, Amazon Linux 2+",
+"a": ".platform/hooks/",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-eb",
+"q": "Run a command on one instance only",
+"a": "container_commands + leader_only",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-eb",
+"q": "Extra AWS resources for Beanstalk",
+"a": "Resources key in a .config file",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-eb",
+"q": "Fastest deploy, downtime acceptable",
+"a": "All at once",
+"trap": "Immutable",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-eb",
+"q": "No downtime, no extra cost",
+"a": "Rolling (reduced capacity)",
+"trap": "Rolling with additional batch",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-eb",
+"q": "No downtime, full capacity, small cost",
+"a": "Rolling with additional batch",
+"trap": "Rolling",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-eb",
+"q": "Full capacity, fastest rollback",
+"a": "Immutable (terminate the new instances)",
+"trap": "Rolling",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-eb",
+"q": "Canary percentage on Beanstalk",
+"a": "Traffic splitting",
+"trap": "Immutable",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-eb",
+"q": "Zero downtime in a separate environment",
+"a": "Blue/green + swap environment URLs",
+"trap": "Rolling deployment",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-test",
+"q": "Beta for some devs, customers unaffected",
+"a": "New stage (e.g. dev) with its own URL",
+"trap": "Canary release",
+"why": "",
+"hook": "Another channel",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-test",
+"q": "Random % of prod traffic to new version",
+"a": "Canary release on the stage",
+"trap": "A whole new API",
+"why": "",
+"hook": "Random slice of viewers",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-test",
+"q": "API keys to choose the beta version?",
+"a": "No: keys identify app developers",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-test",
+"q": "Point-in-time snapshot of the API",
+"a": "Deployment",
+"trap": "Stage",
+"why": "",
+"hook": "Recorded episode",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-test",
+"q": "API changes made but not visible",
+"a": "Deploy the API to the stage",
+"trap": "",
+"why": "",
+"hook": "Recorded, not yet aired",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-test",
+"q": "Stage invoke URL shape",
+"a": "https://{api-id}.execute-api.{region}.amazonaws.com/{stage}",
+"trap": "",
+"why": "",
+"hook": "Channel's own URL",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-test",
+"q": "Different Lambda alias per stage",
+"a": "Stage variables (${stageVariables.lambdaAlias})",
+"trap": "Separate API per environment",
+"why": "",
+"hook": "Env vars per channel",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-test",
+"q": "Stage calls a Lambda alias",
+"a": "Grant API Gateway invoke permission per alias",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-api",
+"q": "Sell API tiers with rates and quotas",
+"a": "Usage plans + API keys",
+"trap": "Lambda custom authorizer",
+"why": "",
+"hook": "Gym tier + card",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-api",
+"q": "\"CloudFront / Billing usage plans\"",
+"a": "Don't exist: distractors",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-api",
+"q": "Lambda authorizer: access or usage?",
+"a": "Access only: usage needs a usage plan",
+"trap": "",
+"why": "",
+"hook": "Bouncer, own rulebook",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-api",
+"q": "How fast vs how much",
+"a": "Throttling (rate + burst) vs quota",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-api",
+"q": "How a client sends its API key",
+"a": "x-api-key header",
+"trap": "",
+"why": "",
+"hook": "Membership card",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-api",
+"q": "Use API keys to authenticate users?",
+"a": "No: use an authorizer",
+"trap": "API keys as security",
+"why": "",
+"hook": "Card, not ID check",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-api",
+"q": "AWS users and roles call the API",
+"a": "IAM authorizer (SigV4)",
+"trap": "",
+"why": "",
+"hook": "Staff badge",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-api",
+"q": "Signed-in app users with JWTs",
+"a": "Cognito user pool authorizer",
+"trap": "API keys",
+"why": "",
+"hook": "Hotel guest wristband",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-api",
+"q": "Custom or third-party token logic",
+"a": "Lambda authorizer",
+"trap": "",
+"why": "",
+"hook": "Bouncer, own rulebook",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-api",
+"q": "HTTP 429 from API Gateway",
+"a": "Throttled or quota hit: retry with backoff",
+"trap": "Backend timeout",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-api",
+"q": "HTTP 502 with Lambda proxy",
+"a": "Malformed Lambda proxy response",
+"trap": "Throttling",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-api",
+"q": "HTTP 504 from API Gateway",
+"a": "Integration timeout (29 s default)",
+"trap": "Throttling",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d1-api",
+"q": "Client bypasses the stage cache",
+"a": "Cache-Control: max-age=0 (if permitted)",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d2-iam",
+"q": "Run one CLI command in another Region",
+"a": "--region parameter",
+"trap": "aws configure (changes default)",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d2-iam",
+"q": "CLI command without --region",
+"a": "Runs in the default Region",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d2-iam",
+"q": "New IAM user for another Region?",
+"a": "No: same user, add --region",
+"trap": "Separate IAM user per Region",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d2-iam",
+"q": "\"boto3 dependency injection\" for the CLI",
+"a": "Distractor: the CLI doesn't use boto3",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d2-iam",
+"q": "Only resource-based policy IAM supports",
+"a": "Role trust policy",
+"trap": "Permissions boundary",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d2-iam",
+"q": "Who may assume a role",
+"a": "Trust policy",
+"trap": "Identity-based policy",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d2-iam",
+"q": "An IAM role needs which policies",
+"a": "Trust policy + identity-based policy",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d2-iam",
+"q": "Max permissions for one user or role",
+"a": "Permissions boundary",
+"trap": "SCP",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d2-iam",
+"q": "Max permissions for accounts or OUs",
+"a": "Service control policy (Organizations)",
+"trap": "Permissions boundary",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d2-iam",
+"q": "Principals in another account (S3, WAF, VPC)",
+"a": "Access control list (ACL)",
+"trap": "Trust policy",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d2-iam",
+"q": "ACL for principals in the same account?",
+"a": "No: ACLs are cross-account only",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d2-iam",
+"q": "Allow and explicit deny both match",
+"a": "Explicit deny wins",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-containers",
+"q": "Persistent cross-AZ shared storage on Fargate",
+"a": "Amazon EFS volumes",
+"trap": "Bind mounts",
+"why": "On Fargate you just declare the EFS volume in the task definition. The line about mounting before the Docker daemon starts applies to EC2 instances.",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-containers",
+"q": "EFS capacity as files change",
+"a": "Grows and shrinks automatically",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-containers",
+"q": "Docker volumes on Fargate",
+"a": "Not supported: EC2 launch type only",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-containers",
+"q": "Bind mount storage lifetime",
+"a": "Temporary",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d3-containers",
+"q": "Storage Gateway volumes for ECS tasks",
+"a": "Distractor",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d4-perf",
+"q": "t2.micro for 35 s, new account",
+"a": "Charged 0 seconds (Free Tier)",
+"trap": "60 seconds",
+"why": "The exam answer stays 0 seconds, but the real Free Tier rules changed for accounts created after mid-2025.",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d4-perf",
+"q": "Instance types that use CPU credits",
+"a": "Burstable: T2, T3, T3a",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d4-perf",
+"q": "Forecast budget alert never fires",
+"a": "Needs ~5 weeks of usage data",
+"trap": "CloudWatch is down",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d4-perf",
+"q": "Budgets need AWS Organizations?",
+"a": "No: standalone accounts work",
+"trap": "Must join Organizations",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+},
+{
+"room": "d4-perf",
+"q": "Budget made by a low-privilege user?",
+"a": "Couldn't have been created at all",
+"trap": "",
+"why": "",
+"hook": "",
+"src": "Quick mapping guide"
+}
+],
+"pairs": [
+{
+"a": "CloudTrail",
+"b": "CloudWatch",
+"d": "Who called which AWS API vs numbers over time and alarms.",
+"w": 4
+},
+{
+"a": "CloudTrail",
+"b": "X-Ray",
+"d": "Audit of calls to AWS itself (lane 2) vs one user request's path (lane 1).",
+"w": 4
+},
+{
+"a": "ALB access logs",
+"b": "CloudWatch metrics",
+"d": "Every request with client IP and latency vs aggregate numbers.",
+"w": 1
+},
+{
+"a": "ALB access logs",
+"b": "ALB request tracing",
+"d": "Full per-request record vs a trace ID header only.",
+"w": 1
+},
+{
+"a": "ALB access logs",
+"b": "CloudTrail",
+"d": "User requests at the door vs Elastic Load Balancing API calls.",
+"w": 1
+},
+{
+"a": "X-Ray",
+"b": "VPC Flow Logs",
+"d": "Request path through services vs IP packets accepted or rejected.",
+"w": 4
+},
+{
+"a": "X-Ray",
+"b": "EventBridge",
+"d": "Tracing and debugging vs events about resource changes.",
+"w": 4
+},
+{
+"a": "X-Ray sampling",
+"b": "Daemon + instance role",
+"d": "How much gets traced vs whether data arrives at all.",
+"w": 4
+},
+{
+"a": "Target tracking",
+"b": "Step scaling",
+"d": "Picks step sizes itself (recommended) vs you manage alarms and steps.",
+"w": 1
+},
+{
+"a": "ApproximateNumberOfMessagesVisible",
+"b": "Backlog per instance",
+"d": "Raw queue length vs queue \u00f7 InService instances, set against a latency-based target.",
+"w": 1
+},
+{
+"a": "ECS service scheduler",
+"b": "Scaling policy",
+"d": "Places and runs tasks vs changes capacity with demand.",
+"w": 1
+},
+{
+"a": "Increase shards",
+"b": "Merge shards",
+"d": "More write throughput vs fewer shards: wrong under throttling.",
+"w": 1
+},
+{
+"a": "ProvisionedThroughputExceededException",
+"b": "InternalFailure",
+"d": "Rate or size too high for the shard vs a service-side failure.",
+"w": 1
+},
+{
+"a": "Producers (PutRecords)",
+"b": "KCL consumers",
+"d": "Write side, where the throttling is vs read side, irrelevant here.",
+"w": 1
+},
+{
+"a": "Memory setting",
+"b": "\"CPU allocation\"",
+"d": "The real knob, CPU scales with it vs a setting that doesn't exist.",
+"w": 1
+},
+{
+"a": "More memory",
+"b": "Lambda layers",
+"d": "More CPU vs shared code and libraries, no extra compute.",
+"w": 1
+},
+{
+"a": "API caching",
+"b": "Usage plans + API keys",
+"d": "Fewer backend calls, lower latency vs access, throttling and quotas.",
+"w": 1
+},
+{
+"a": "API caching",
+"b": "Gateway VPC endpoint",
+"d": "Faster responses vs private access to S3 and DynamoDB.",
+"w": 1
+},
+{
+"a": "Mapping templates",
+"b": "Stage variables",
+"d": "Transform request or response payloads vs per-stage name-value config.",
+"w": 1
+},
+{
+"a": "SAR",
+"b": "AWS Marketplace",
+"d": "Share and deploy pre-built serverless apps vs buy software from ISVs.",
+"w": 1
+},
+{
+"a": "SAR",
+"b": "AWS Service Catalog",
+"d": "Pre-built serverless apps vs a governed catalog of approved IT services.",
+"w": 1
+},
+{
+"a": "SAR",
+"b": "AWS AppSync",
+"d": "Serverless app repository vs managed GraphQL APIs.",
+"w": 1
+},
+{
+"a": "Health check route",
+"b": "Security group",
+"d": "Wrong path for the health check vs ALB traffic blocked by the instance's SG.",
+"w": 1
+},
+{
+"a": "User data: first boot",
+"b": "User data: every restart",
+"d": "Default behaviour vs only if you configure it.",
+"w": 1
+},
+{
+"a": "Root by default",
+"b": "No root privileges",
+"d": "User data runs as root, no sudo vs the wrong option.",
+"w": 1
+},
+{
+"a": "SSE-S3 / SSE-KMS",
+"b": "SSE-C",
+"d": "Who holds the key: S3 / KMS, or you (sent every request)",
+"w": 2
+},
+{
+"a": "Deny + StringNotEquals",
+"b": "Deny + StringEquals",
+"d": "Deny anything that isn't X vs deny exactly X (backwards)",
+"w": 2
+},
+{
+"a": "Null \"true\"",
+"b": "StringNotEquals",
+"d": "Header missing vs header missing or wrong",
+"w": 2
+},
+{
+"a": "kms:Encrypt",
+"b": "GenerateDataKey",
+"d": "Direct, up to 4 KB vs data key for any size",
+"w": 2
+},
+{
+"a": "AES256",
+"b": "aws:AES256",
+"d": "Real SSE-S3 value vs made-up distractor",
+"w": 2
+},
+{
+"a": "s3:PutObject",
+"b": "s3:GetObject",
+"d": "Upload (what encryption policies guard) vs download",
+"w": 2
+},
+{
+"a": "IAM Access Analyzer",
+"b": "Access Advisor / last used",
+"d": "Findings on external and unused access vs last-used timestamps",
+"w": 2
+},
+{
+"a": "Access Analyzer: external",
+"b": "Access Analyzer: unused",
+"d": "Shared outside zone of trust vs unused roles, keys, passwords",
+"w": 2
+},
+{
+"a": "Trusted Advisor",
+"b": "Inspector",
+"d": "Best-practice guidance vs app vulnerability assessment",
+"w": 2
+},
+{
+"a": "Security Hub",
+"b": "Trusted Advisor",
+"d": "View against security standards vs best-practice checks",
+"w": 2
+},
+{
+"a": "S3 Object Lock",
+"b": "S3 Analytics",
+"d": "WORM deletion protection vs storage-class analysis",
+"w": 2
+},
+{
+"a": "Cognito User Pools",
+"b": "Cognito Identity Pools",
+"d": "Sign-in directory + JWTs vs temporary AWS credentials",
+"w": 2
+},
+{
+"a": "Lambda authorizer",
+"b": "Cognito User Pools",
+"d": "Your own (3rd-party) auth logic vs AWS-managed user directory",
+"w": 2
+},
+{
+"a": "Lambda authorizer",
+"b": "SigV4",
+"d": "Bearer-token custom check vs signed AWS requests",
+"w": 2
+},
+{
+"a": "Secrets Manager",
+"b": "Parameter Store",
+"d": "Built-in rotation (RDS, Redshift, DocumentDB) vs storage, no auto-rotation",
+"w": 2
+},
+{
+"a": "Secrets Manager",
+"b": "KMS",
+"d": "Stores and rotates secrets vs creates and manages keys",
+"w": 2
+},
+{
+"a": "ACM",
+"b": "IAM certificate store",
+"d": "Preferred, free, auto-renew vs only where ACM is unsupported",
+"w": 2
+},
+{
+"a": "Security group",
+"b": "Network ACL",
+"d": "Stateful vs stateless (open return ports)",
+"w": 2
+},
+{
+"a": "Geolocation",
+"b": "Latency",
+"d": "Where the user is vs which Region is fastest",
+"w": 2
+},
+{
+"a": "Weighted",
+"b": "Failover",
+"d": "Set proportions vs health-based switch",
+"w": 2
+},
+{
+"a": "Dedicated Instance",
+"b": "Dedicated Host",
+"d": "Cheaper isolation vs placement control and own licenses",
+"w": 2
+},
+{
+"a": "Spot",
+"b": "On-Demand",
+"d": "Discounted unused capacity vs per-second, full control",
+"w": 2
+},
+{
+"a": "Lambda version",
+"b": "Lambda alias",
+"d": "Locked snapshot vs movable pointer (can split traffic)",
+"w": 2
+},
+{
+"a": "CloudFront key pair",
+"b": "Trusted key group",
+"d": "Root user only vs recommended signer",
+"w": 2
+},
+{
+"a": "Policy variable",
+"b": "Policy condition",
+"d": "Per-request placeholder vs when the policy applies",
+"w": 2
+},
+{
+"a": "All at once",
+"b": "Rolling",
+"d": "Every instance at once, short outage vs one batch at a time, no outage.",
+"w": 3
+},
+{
+"a": "Rolling",
+"b": "Rolling with additional batch",
+"d": "Reduced capacity, no extra cost vs full capacity, one extra batch of cost.",
+"w": 3
+},
+{
+"a": "Immutable",
+"b": "Rolling with additional batch",
+"d": "Whole new fleet in a second Auto Scaling group vs one extra batch. Both keep full capacity.",
+"w": 3
+},
+{
+"a": "Immutable",
+"b": "Traffic splitting",
+"d": "New fleet, switch when healthy vs new fleet that gets a % of traffic for an evaluation period.",
+"w": 3
+},
+{
+"a": "Immutable",
+"b": "Blue/green",
+"d": "New instances in the same environment vs a separate environment and a CNAME swap.",
+"w": 3
+},
+{
+"a": ".ebextensions/ resource",
+"b": "External RDS",
+"d": "Deleted with the environment vs survives, shared, linked by environment variables.",
+"w": 3
+},
+{
+"a": "CodeDeploy",
+"b": "Elastic Beanstalk",
+"d": "Full control over deployment steps vs hooks but less control.",
+"w": 3
+},
+{
+"a": "CodeDeploy",
+"b": "CloudFormation",
+"d": "Deploys code but can't provision instances vs provisions resources from a template.",
+"w": 3
+},
+{
+"a": "CodeBuild",
+"b": "CodePipeline",
+"d": "Compiles, tests, packages vs automates build, test and deploy. Neither deploys by itself.",
+"w": 3
+},
+{
+"a": "Elastic Beanstalk",
+"b": "AWS SAM",
+"d": "Applications on EC2 vs serverless applications.",
+"w": 3
+},
+{
+"a": "AWS SAM",
+"b": "AWS CDK",
+"d": "Concise declarative templates vs familiar programming languages.",
+"w": 3
+},
+{
+"a": "AWS CDK",
+"b": "CloudFormation",
+"d": "Code that compiles to templates vs the templates themselves.",
+"w": 3
+},
+{
+"a": "AWS SAM",
+"b": "Serverless Application Repository",
+"d": "Framework for building serverless apps vs repository to store and share them.",
+"w": 3
+},
+{
+"a": "cdk synth",
+"b": "cdk deploy",
+"d": "Produces the template and catches logical errors vs deploys through CloudFormation (synthesizes first).",
+"w": 3
+},
+{
+"a": "AWS::Serverless::Function",
+"b": "AWS::Serverless::Api",
+"d": "Lambda + execution role + event source mappings vs API Gateway resources and methods.",
+"w": 3
+},
+{
+"a": "Git credentials",
+"b": "IAM username and password",
+"d": "IAM-generated pair for CodeCommit over HTTPS vs not supported for CodeCommit.",
+"w": 3
+},
+{
+"a": "SSH keys",
+"b": "AWS access keys",
+"d": "CodeCommit over SSH vs over HTTPS with the CLI credential helper.",
+"w": 3
+},
+{
+"a": "Output",
+"b": "Exported output",
+"d": "Any declared value vs exported for cross-stack use; name unique within a Region.",
+"w": 3
+},
+{
+"a": "Stack",
+"b": "Stack set",
+"d": "One stack vs stacks across accounts and Regions in a single operation.",
+"w": 3
+},
+{
+"a": "Conditions",
+"b": "Parameters",
+"d": "Decide whether resources or outputs are created vs input values. Conditions can't be used in Parameters.",
+"w": 3
+},
+{
+"a": "AWS::AccountId",
+"b": "AWS::Region",
+"d": "Account ID vs the Region name, such as us-west-2.",
+"w": 3
+},
+{
+"a": "AWS::StackName",
+"b": "AWS::NoValue",
+"d": "The stack's name vs removes a property inside Fn::If.",
+"w": 3
+},
+{
+"a": "Build timeout",
+"b": "Queue timeout",
+"d": "Stops a running build vs removes a queued build that never started.",
+"w": 3
+},
+{
+"a": "CNAME",
+"b": "Alias",
+"d": "CNAME: any domain name, never at the apex. Alias: AWS resources (CloudFront, S3) or records in the zone.",
+"w": 0
+},
+{
+"a": "A record",
+"b": "PTR record",
+"d": "Name \u2192 IP vs IP \u2192 name (reverse DNS).",
+"w": 0
+},
+{
+"a": "Cross-zone on",
+"b": "Cross-zone off",
+"d": "Every target gets an equal share vs each node serves only its own AZ.",
+"w": 0
+},
+{
+"a": "Horizontal scaling",
+"b": "Vertical scaling",
+"d": "More instances (ELB + Auto Scaling) vs a bigger instance.",
+"w": 0
+},
+{
+"a": "GSI",
+"b": "LSI",
+"d": "Any partition key, add any time, eventual reads only vs same partition key, at creation, strong reads possible.",
+"w": 0
+},
+{
+"a": "Query",
+"b": "Scan",
+"d": "Needs the partition key vs reads every item.",
+"w": 0
+},
+{
+"a": "Read replica",
+"b": "Multi-AZ standby",
+"d": "Async, readable, for performance vs sync, failover only.",
+"w": 0
+},
+{
+"a": "ElastiCache for Memcached",
+"b": "DynamoDB",
+"d": "Cache with no snapshots or replication vs durable database with backups and point-in-time recovery.",
+"w": 0
+},
+{
+"a": "TTL",
+"b": "Lambda cleanup job",
+"d": "Built in, free, per-item timestamp vs scans you schedule and run.",
+"w": 0
+},
+{
+"a": "DynamoDB Streams",
+"b": "DAX",
+"d": "Changelog of writes vs in-memory read cache.",
+"w": 0
+},
+{
+"a": "DeleteQueue",
+"b": "PurgeQueue",
+"d": "Removes the queue vs empties it.",
+"w": 0
+},
+{
+"a": "DelaySeconds",
+"b": "MessageRetentionPeriod",
+"d": "Hold before delivery vs how long messages are kept.",
+"w": 0
+},
+{
+"a": "Mappings",
+"b": "Parameters",
+"d": "Known in advance, in the template vs typed in at deploy time.",
+"w": 0
+},
+{
+"a": "!Ref",
+"b": "!GetAtt",
+"d": "Parameter value or resource ID vs one attribute (ARN, DNS name).",
+"w": 0
+},
+{
+"a": "Transform",
+"b": "Intrinsic function",
+"d": "Macro that expands the template vs Fn:: / ! value helpers.",
+"w": 0
+},
+{
+"a": "AWS::Serverless::Function",
+"b": "AWS::Lambda::Function",
+"d": "SAM shorthand that expands to several resources vs one plain CloudFormation resource.",
+"w": 0
+},
+{
+"a": "Canary (SAM)",
+"b": "Linear (SAM)",
+"d": "One small slice, then everything vs equal steps.",
+"w": 0
+},
+{
+"a": ".ebextensions/*.config",
+"b": ".elasticbeanstalk/config.yml",
+"d": "Environment setup in the bundle vs EB CLI settings on your machine.",
+"w": 0
+},
+{
+"a": "Deployment",
+"b": "Stage",
+"d": "Frozen snapshot vs named channel that serves one snapshot.",
+"w": 0
+},
+{
+"a": "New stage",
+"b": "Canary release",
+"d": "Callers choose the version vs a random % of prod traffic.",
+"w": 0
+},
+{
+"a": "API key",
+"b": "Authorizer",
+"d": "Identifies the caller for metering vs decides access.",
+"w": 0
+},
+{
+"a": "Throttling",
+"b": "Quota",
+"d": "How fast (rate + burst) vs how much per period.",
+"w": 0
+},
+{
+"a": "Cognito authorizer",
+"b": "IAM authorizer",
+"d": "App users with JWTs vs AWS users and roles with SigV4.",
+"w": 0
+},
+{
+"a": "429",
+"b": "504",
+"d": "Too many requests vs the backend took too long.",
+"w": 0
+},
+{
+"a": "Trust policy",
+"b": "Permissions boundary",
+"d": "Who can assume a role vs a cap on what a user or role can do.",
+"w": 0
+},
+{
+"a": "Permissions boundary",
+"b": "SCP",
+"d": "Cap for one IAM user or role vs cap for whole accounts or OUs.",
+"w": 0
+},
+{
+"a": "EFS volume",
+"b": "Bind mount",
+"d": "Persistent, shared across AZs vs temporary, tied to the host.",
+"w": 0
+},
+{
+"a": "--region flag",
+"b": "aws configure",
+"d": "One command in another Region vs changes the default for everything.",
+"w": 0
+}
+],
+"nums": [
+{
+"n": "UDP 2000",
+"d": "Port the X-Ray daemon listens on"
+},
+{
+"n": "500",
+"d": "Max records in one PutRecords request"
+},
+{
+"n": "1 MiB / 5 MiB",
+"d": "Max per record / per PutRecords request (incl. partition keys)"
+},
+{
+"n": "1,000 rec/s \u00b7 1 MiB/s",
+"d": "Write limit per Kinesis shard"
+},
+{
+"n": "128\u201310,240 MB",
+"d": "Lambda memory range, in 1-MB steps"
+},
+{
+"n": "1,769 MB",
+"d": "Lambda memory for the equivalent of one vCPU"
+},
+{
+"n": "1,500 \u00f7 10 = 150",
+"d": "Backlog per instance (queue \u00f7 InService instances)"
+},
+{
+"n": "10 \u00f7 0.1 = 100",
+"d": "Target: 10 s acceptable latency \u00f7 0.1 s per message; 150 vs 100 \u2192 scale out by 5"
+},
+{
+"n": "4 KB",
+"d": "max data per kms:Encrypt call"
+},
+{
+"n": "256-bit",
+"d": "symmetric KMS key"
+},
+{
+"n": "AES-256",
+"d": "SSE-S3 block cipher"
+},
+{
+"n": "3",
+"d": "KMS key types"
+},
+{
+"n": "1024\u201365535",
+"d": "ephemeral port range"
+},
+{
+"n": "10%",
+"d": "Lambda alias canary share"
+},
+{
+"n": "AES256",
+"d": "SSE-S3 header value"
+},
+{
+"n": "aws:kms",
+"d": "SSE-KMS header value"
+},
+{
+"n": "aws:kms:dsse",
+"d": "DSSE-KMS header value"
+},
+{
+"n": "arn:aws:kms:region:acct-id:key/key-id",
+"d": "KMS key ARN format"
+},
+{
+"n": "1\u00d7",
+"d": "Billing access activation per account"
+},
+{
+"n": "8 h",
+"d": "CodeBuild QUEUE timeout default (range 5 min\u20138 h). Not the build timeout"
+},
+{
+"n": "5\u00d7",
+"d": "Max builds in the queue = 5 \u00d7 the concurrent build limit"
+},
+{
+"n": "1",
+"d": "Required template section: Resources"
+},
+{
+"n": "3",
+"d": "Credential types CodeCommit supports: Git credentials, SSH keys, access keys"
+},
+{
+"n": "5 steps",
+"d": "CDK workflow: init, code, build (optional), synth, deploy"
+},
+{
+"n": "1 Region",
+"d": "Export names must be unique within one Region, per account"
+},
+{
+"n": "7",
+"d": "SAM resource types listed in the test's explanation"
+},
+{
+"n": "1 version",
+"d": "Application versions a Beanstalk environment runs at a time"
+},
+{
+"n": "3 cases",
+"d": "Burst balances lost: platform updates with replacement, immutable, traffic splitting"
+},
+{
+"n": "2\u00d7",
+"d": "Fleet size mid-deploy for immutable and traffic splitting"
+},
+{
+"n": "30 s",
+"d": "SQS visibility timeout default (range 0\u201343,200 s = 12 h)"
+},
+{
+"n": "60 s",
+"d": "DeleteQueue takes up to 60 s; wait 60 s before reusing the name"
+},
+{
+"n": "10% / 25%",
+"d": "Each AZ1 instance with cross-zone on / off (2 + 8 instances, 50% per node)"
+},
+{
+"n": "35 days",
+"d": "DynamoDB point-in-time recovery window"
+},
+{
+"n": "10 trillion+ / day",
+"d": "DynamoDB requests per day; 10 million+ requests per second"
+},
+{
+"n": "Up to 10\u00d7",
+"d": "DAX speed-up: milliseconds to microseconds"
+},
+{
+"n": "604,800 s",
+"d": "One week, for a TTL expiry timestamp"
+},
+{
+"n": "~5 weeks",
+"d": "Usage history before Budgets can forecast"
+},
+{
+"n": "12 months",
+"d": "Free Tier t2.micro for accounts under 12 months old"
+},
+{
+"n": "3 args",
+"d": "!FindInMap reads a two-level map"
+},
+{
+"n": "10% \u00b7 5 min",
+"d": "Canary10Percent5Minutes, then the other 90%"
+},
+{
+"n": "29 s",
+"d": "API Gateway integration timeout (default)"
+},
+{
+"n": "300 / 3,600\u00a0s",
+"d": "Stage cache TTL: default / maximum"
+},
+{
+"n": "10,000 / 5,000",
+"d": "Default account throttle: rps / burst, per Region"
+},
+{
+"n": "429 \u00b7 502 \u00b7 504",
+"d": "Throttled \u00b7 bad Lambda proxy response \u00b7 timeout"
+}
+]
+}

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DVA-C03 gap analysis</title>
+<meta name="claude:search" content="A gap analysis of earlier DVA-C02 study notes against the AWS Certified Developer Associate DVA-C03 exam guide: domain weights, skills with no coverage, topics the practice tests hit often, missed questions and outdated services.">
+<meta name="dva-page" content="gaps" data-keys="">
+<script src="site.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--paper:light-dark(#ffffff,#11121a);--ink:light-dark(#0d0f1a,#e8e9f1);--muted:light-dark(#555a6e,#a3a6ba);
+--line:light-dark(#e2e3eb,#2a2d3b);--soft:light-dark(#f5f5f9,#181a25);--chip:light-dark(#ffffff,#1a1c28);
+--indigo:#3a1fd1;--indigo-t:light-dark(#3a1fd1,#a597ff);--red:light-dark(#c8231a,#ff6a5f);--ok:light-dark(#0b7a43,#4fd18f);
+--hl:light-dark(#fff2a8,#4a3f00);--amber:light-dark(#a35f00,#ffb547);
+--w1:light-dark(#0072B2,#5aaee8);--w2:light-dark(#B8336A,#f08ab4);--w3:light-dark(#007a5a,#33c99c);--w4:light-dark(#C24E00,#ff9a52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+h1,h2,h3,h4{font-family:"Space Grotesk",Inter,system-ui,sans-serif;line-height:1.25}
+h2{font-size:26px;margin:0 0 6px}h3{font-size:19px;margin:26px 0 8px}h4{font-size:16px;margin:0 0 6px}
+p{margin:0 0 10px}ul{margin:0 0 10px;padding-left:20px}li{margin:3px 0}
+a{color:var(--indigo-t)}
+mark{background:var(--hl);color:inherit;padding:0 3px;border-radius:3px}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+.band{background:var(--indigo);color:#fff;padding:24px max(4vw,16px) 20px}
+.band .in{max-width:1180px;margin:0 auto}
+.band h1{margin:0;font-size:clamp(26px,4vw,36px)}
+.band p{opacity:.9;margin:6px 0 0;max-width:760px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:14px;font-size:14px}
+.facts b{font:700 20px "Space Grotesk",sans-serif;display:block}
+.layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:220px 1fr;gap:34px;padding:24px max(4vw,16px) 80px}
+nav.toc{position:sticky;top:16px;align-self:start;font-size:14px}
+nav.toc a{display:block;padding:5px 10px;border-left:3px solid transparent;color:var(--muted);text-decoration:none}
+nav.toc a:hover{color:var(--ink)}
+nav.toc a.d1{border-color:var(--w1)}nav.toc a.d2{border-color:var(--w2)}nav.toc a.d3{border-color:var(--w3)}nav.toc a.d4{border-color:var(--w4)}
+nav.toc .sub{padding-left:22px;font-size:13px;border:0}
+@media(max-width:860px){.layout{grid-template-columns:1fr}nav.toc{position:static;display:flex;flex-wrap:wrap;gap:4px}nav.toc a{border:1px solid var(--line);border-radius:999px}nav.toc .sub{display:none}}
+section{padding-top:10px;margin-bottom:44px}
+.dhead{border-left:8px solid var(--wc);padding:4px 0 4px 14px;margin-bottom:14px}
+.dhead .w{font-size:14px;color:var(--muted)}
+.weights{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:10px 0 6px}
+.weights div{display:flex;align-items:center;justify-content:center;color:#fff;font:600 13px Inter,sans-serif}
+.box{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--chip);margin:12px 0}
+.box.rule{border-left:6px solid var(--indigo-t)}
+.box.trap{border-left:6px solid var(--red)}
+.box.trap h4{color:var(--red)}
+.box.ok{border-left:6px solid var(--ok)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+table{border-collapse:collapse;width:100%;margin:8px 0 14px;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+.tbl{overflow-x:auto}
+.rank{display:grid;grid-template-columns:28px 1fr;gap:4px 10px;align-items:baseline}
+.rank b{font:700 18px "Space Grotesk",sans-serif;color:var(--indigo-t)}
+.calc{display:grid;gap:10px}
+.calc label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:4px}
+.calc .ins{display:flex;flex-wrap:wrap;gap:10px}
+.calc input,.calc select{min-height:40px;border:1.5px solid var(--line);border-radius:8px;padding:0 10px;background:var(--paper);color:var(--ink);font:inherit;width:140px}
+.calc output{font:700 20px "Space Grotesk",sans-serif;color:var(--indigo-t)}
+.calc .how{font-size:14px;color:var(--muted)}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid currentColor;color:var(--ok);white-space:nowrap}
+.tag.red{color:var(--red)}
+.btn{min-height:36px;padding:0 12px;border-radius:9px;border:1.5px solid rgba(255,255,255,.5);background:transparent;color:#fff;cursor:pointer;font:500 14px Inter,sans-serif}
+.kw td:first-child{font-weight:600}
+.muted{color:var(--muted)}
+@media print{nav.toc,.btn{display:none}.layout{display:block}.box{break-inside:avoid}}
+</style>
+</head><body>
+<header class="band"><div class="in"><h1>DVA-C03 gap analysis</h1><p>What your four earlier guides covered, what DVA-C03 now tests, and what was added to the <a href="palace.html" style="color:#fff">memory palace</a> and <a href="guide.html" style="color:#fff">80/20 guide</a> to close the gaps.</p></div></header>
+<main style="max-width:980px;margin:0 auto;padding:24px max(4vw,16px) 80px">
+<div class="box trap"><h4>The biggest gap: your guides target an exam that retired</h4>
+<p>DVA-C02's last exam day was <b>30 November 2026</b>. <b>DVA-C03</b> has been the only version since 1 December 2026, and your practice tests are already DVA-C03. Same format (65 questions, 130 min, 720 to pass), but the domain weights shifted, Domain 3 became "Testing and Deployment", and the exam added a whole new task on AI security plus explicit container, presigned URL and certificate skills.</p></div>
+
+<h3>1. Where your guides spent their effort vs where the points are</h3>
+<div class="tbl"><table><tr><th>Domain</th><th>C03 weight</th><th>Share of your practice-test questions (390)</th><th>Cards in your old guides (340)</th><th>Cards in the new palace (642)</th></tr><tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--w1);margin-right:6px"></span>D1 Development</td><td>30% <span class="muted">(C02 32%)</span></td><td>35.6%</td><td>65 <span class="muted">(19%)</span></td><td>192 <span class="muted">(30%)</span></td></tr><tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--w2);margin-right:6px"></span>D2 Security</td><td>26% <span class="muted">(C02 26%)</span></td><td>20.3%</td><td>88 <span class="muted">(26%)</span></td><td>149 <span class="muted">(23%)</span></td></tr><tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--w3);margin-right:6px"></span>D3 Testing & Deployment</td><td>22% <span class="muted">(C02 24%)</span></td><td>16.7%</td><td>122 <span class="muted">(36%)</span></td><td>177 <span class="muted">(28%)</span></td></tr><tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--w4);margin-right:6px"></span>D4 Troubleshooting</td><td>22% <span class="muted">(C02 18%)</span></td><td>27.4%</td><td>65 <span class="muted">(19%)</span></td><td>124 <span class="muted">(19%)</span></td></tr></table></div>
+<p>The old guides were deployment-heavy (36% of cards on a 22% domain) and thin on Development (19% of cards on the biggest, 30% domain). Troubleshooting is now 22% of the exam and 27% of your practice questions, but had only 19% of cards.</p>
+
+<h3>2. C03 skills your guides didn't cover at all</h3>
+<div class="grid2">
+<div class="box"><h4>Domain 1</h4><ul><li><b>Task 1.2 Lambda development</b>: almost nothing beyond memory/CPU. No concurrency, invocation types, destinations/DLQ, VPC access, event source mappings, limits.</li><li>Step Functions, Kinesis consumers (KCL/enhanced fan-out), Firehose.</li><li>S3 developer features: multipart, Transfer Acceleration, events, lifecycle, Glacier tiers.</li><li>SDK resilience: retries/backoff, credential chain, idempotency, pagination.</li><li>Caching strategies (lazy loading vs write-through).</li><li>1.1.9 / 1.1.10 AI tools and services: Bedrock, AgentCore, Kiro, Amazon Quick.</li></ul></div>
+<div class="box"><h4>Domain 2</h4><ul><li><b>Task 2.3 AI security (all 5 skills)</b>: Bedrock access, PrivateLink privacy, Guardrails, agent tool authorization, session isolation, human-in-the-loop, log masking.</li><li>2.1.4 Presigned URLs (S3 + CloudFront signed URLs/cookies, OAC).</li><li>STS AssumeRole, ExternalId, MFA session tokens, PassRole.</li><li>KMS details: GenerateDataKeyWithoutPlaintext, throttling, Bucket Keys, grants, encryption context.</li><li>2.2.2 AWS Private CA; 2.2.6 PII tools (Macie, Logs data protection).</li></ul></div>
+<div class="box"><h4>Domain 3</h4><ul><li><b>3.1.2 / 3.3.2 containers</b>: ECR auth, lifecycle, tag immutability, ECS task/execution roles, rolling knobs, circuit breaker, EKS probes.</li><li>CodeDeploy appspec hooks and deployment configs; buildspec phases.</li><li>CloudFormation change sets, drift, DeletionPolicy, CreationPolicy, custom resources.</li><li>3.2 testing: mock integrations, test events, CDK assertions, AppConfig, Amplify branches.</li></ul></div>
+<div class="box"><h4>Domain 4</h4><ul><li>4.1.3 Logs Insights queries; metric vs subscription filters; EMF.</li><li>4.2.3 notifications (EventBridge on deploy events, quota alarms).</li><li>4.2.5 health probes (liveness/readiness).</li><li>Error-code playbook (429, 502, 503, 504, throttling exceptions).</li><li>4.1.5 / 4.3.6 AI tools for troubleshooting and optimization.</li></ul></div>
+</div>
+
+<h3>3. Topics your practice tests hit often but your guides covered thinly</h3>
+<p class="muted">Questions mentioning the topic across all 6 practice tests, against cards on it in your old guides and the new cards added.</p>
+<div class="tbl"><table><tr><th>Topic</th><th>Practice questions</th><th style="width:22%"></th><th>Old cards</th><th>New cards</th></tr><tr><td>Lambda config/concurrency/invocation</td><td>83</td><td><div style="background:var(--soft);border-radius:4px;height:10px;width:100%"><div style="width:100%;height:100%;background:var(--indigo-t);border-radius:4px"></div></div></td><td>14</td><td>29</td></tr><tr><td>DynamoDB capacity/consistency/transactions</td><td>36</td><td><div style="background:var(--soft);border-radius:4px;height:10px;width:100%"><div style="width:43%;height:100%;background:var(--indigo-t);border-radius:4px"></div></div></td><td>3</td><td>15</td></tr><tr><td>API Gateway stages/caching/authorizers</td><td>31</td><td><div style="background:var(--soft);border-radius:4px;height:10px;width:100%"><div style="width:37%;height:100%;background:var(--indigo-t);border-radius:4px"></div></div></td><td>9</td><td>13</td></tr><tr><td>ECS/ECR/Fargate deployment</td><td>27</td><td><div style="background:var(--soft);border-radius:4px;height:10px;width:100%"><div style="width:33%;height:100%;background:var(--indigo-t);border-radius:4px"></div></div></td><td>7</td><td>20</td></tr><tr><td>S3 dev features (multipart, presigned, events, lifecycle)</td><td>23</td><td><div style="background:var(--soft);border-radius:4px;height:10px;width:100%"><div style="width:28%;height:100%;background:var(--indigo-t);border-radius:4px"></div></div></td><td>0</td><td>11</td></tr><tr><td>KMS envelope encryption</td><td>23</td><td><div style="background:var(--soft);border-radius:4px;height:10px;width:100%"><div style="width:28%;height:100%;background:var(--indigo-t);border-radius:4px"></div></div></td><td>16</td><td>12</td></tr><tr><td>SQS visibility/long polling/FIFO/DLQ</td><td>20</td><td><div style="background:var(--soft);border-radius:4px;height:10px;width:100%"><div style="width:24%;height:100%;background:var(--indigo-t);border-radius:4px"></div></div></td><td>3</td><td>9</td></tr><tr><td>CloudWatch Logs/metrics/alarms</td><td>20</td><td><div style="background:var(--soft);border-radius:4px;height:10px;width:100%"><div style="width:24%;height:100%;background:var(--indigo-t);border-radius:4px"></div></div></td><td>6</td><td>13</td></tr><tr><td>Kinesis shards/consumers</td><td>18</td><td><div style="background:var(--soft);border-radius:4px;height:10px;width:100%"><div style="width:22%;height:100%;background:var(--indigo-t);border-radius:4px"></div></div></td><td>3</td><td>11</td></tr><tr><td>CodeDeploy appspec & hooks</td><td>18</td><td><div style="background:var(--soft);border-radius:4px;height:10px;width:100%"><div style="width:22%;height:100%;background:var(--indigo-t);border-radius:4px"></div></div></td><td>4</td><td>8</td></tr><tr><td>ElastiCache strategies</td><td>17</td><td><div style="background:var(--soft);border-radius:4px;height:10px;width:100%"><div style="width:20%;height:100%;background:var(--indigo-t);border-radius:4px"></div></div></td><td>5</td><td>6</td></tr><tr><td>CodeBuild buildspec</td><td>17</td><td><div style="background:var(--soft);border-radius:4px;height:10px;width:100%"><div style="width:20%;height:100%;background:var(--indigo-t);border-radius:4px"></div></div></td><td>2</td><td>5</td></tr><tr><td>X-Ray (annotations, sampling, daemon)</td><td>14</td><td><div style="background:var(--soft);border-radius:4px;height:10px;width:100%"><div style="width:17%;height:100%;background:var(--indigo-t);border-radius:4px"></div></div></td><td>9</td><td>4</td></tr><tr><td>Cognito user vs identity pools</td><td>13</td><td><div style="background:var(--soft);border-radius:4px;height:10px;width:100%"><div style="width:16%;height:100%;background:var(--indigo-t);border-radius:4px"></div></div></td><td>7</td><td>6</td></tr><tr><td>Exponential backoff / throttling</td><td>13</td><td><div style="background:var(--soft);border-radius:4px;height:10px;width:100%"><div style="width:16%;height:100%;background:var(--indigo-t);border-radius:4px"></div></div></td><td>8</td><td>11</td></tr><tr><td>STS / cross-account roles</td><td>10</td><td><div style="background:var(--soft);border-radius:4px;height:10px;width:100%"><div style="width:12%;height:100%;background:var(--indigo-t);border-radius:4px"></div></div></td><td>1</td><td>9</td></tr><tr><td>Step Functions</td><td>5</td><td><div style="background:var(--soft);border-radius:4px;height:10px;width:100%"><div style="width:6%;height:100%;background:var(--indigo-t);border-radius:4px"></div></div></td><td>0</td><td>5</td></tr></table></div>
+
+<h3>4. What you actually got wrong</h3>
+<div class="box"><p>Your export has 390 questions: <b>16 correct, 4 incorrect, 370 skipped</b>. All four misses are Domain 1, and three are DynamoDB:</p>
+<ul><li>Third-party users writing to DynamoDB → <b>Cognito identity pool</b> (not user pool).</li><li>Latest value for concurrent trades → <b>ConsistentRead = true</b>.</li><li>Update two tables all-or-nothing → <b>TransactWriteItems</b> (not BatchWriteItem).</li><li>Back up to S3 and download → <b>not</b> on-demand backup (AWS-managed S3); use Export to S3.</li></ul>
+<p>These four are tagged "You missed this" in the palace and come up first. With 95% skipped, the tests can't measure your weak spots yet. Take one test answering everything, so the next analysis has real data.</p></div>
+
+<h3>5. Outdated or out-of-scope items to unlearn</h3>
+<ul><li><b>CodeCommit</b>: closed to new customers and not on the C03 in-scope list. Your deployment palace leans on it.</li><li><b>AppSync</b> and <b>Amazon Q Developer</b>: removed from C03 scope. SageMaker AI and Strands Agents are explicitly out of scope.</li><li>The corrections your old guides made to practice-test explanations (X-Ray, Parameter Store logs, NACL CLI, CodeBuild queue timeout, Route 53 alias) are kept in the new palace.</li></ul>
+
+<h3>Sources</h3>
+<ul><li><a href="https://docs.aws.amazon.com/aws-certification/latest/developer-associate-03/developer-associate-03.html">AWS DVA-C03 exam guide</a> and its <a href="https://docs.aws.amazon.com/aws-certification/latest/developer-associate-03/dva-03-in-scope-services.html">in-scope services</a> page</li><li><a href="https://builder.aws.com/content/3LPYDxyYPTruvbLtV0ddsbeGZfk/dva-c02-vs-dva-c03-what-changes-in-aws-certified-developer-associate">DVA-C02 vs DVA-C03: what changes</a> (AWS Builder Center)</li><li><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html">What is Amazon Bedrock AgentCore</a></li></ul>
+</main></body></html>

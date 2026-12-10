@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DVA-C03 80/20 guide</title>
+<meta name="claude:search" content="An 80/20 expert guide for the AWS Certified Developer Associate (DVA-C03) exam: per-domain decision rules, traps, key numbers and live calculators for DynamoDB RCU/WCU, Lambda concurrency, SQS backlog per instance and Kinesis shards. A revision cheat sheet on indigo and white.">
+<meta name="dva-page" content="guide" data-keys="">
+<script src="site.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--paper:light-dark(#ffffff,#11121a);--ink:light-dark(#0d0f1a,#e8e9f1);--muted:light-dark(#555a6e,#a3a6ba);
+--line:light-dark(#e2e3eb,#2a2d3b);--soft:light-dark(#f5f5f9,#181a25);--chip:light-dark(#ffffff,#1a1c28);
+--indigo:#3a1fd1;--indigo-t:light-dark(#3a1fd1,#a597ff);--red:light-dark(#c8231a,#ff6a5f);--ok:light-dark(#0b7a43,#4fd18f);
+--hl:light-dark(#fff2a8,#4a3f00);--amber:light-dark(#a35f00,#ffb547);
+--w1:light-dark(#0072B2,#5aaee8);--w2:light-dark(#B8336A,#f08ab4);--w3:light-dark(#007a5a,#33c99c);--w4:light-dark(#C24E00,#ff9a52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+h1,h2,h3,h4{font-family:"Space Grotesk",Inter,system-ui,sans-serif;line-height:1.25}
+h2{font-size:26px;margin:0 0 6px}h3{font-size:19px;margin:26px 0 8px}h4{font-size:16px;margin:0 0 6px}
+p{margin:0 0 10px}ul{margin:0 0 10px;padding-left:20px}li{margin:3px 0}
+a{color:var(--indigo-t)}
+mark{background:var(--hl);color:inherit;padding:0 3px;border-radius:3px}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+.band{background:var(--indigo);color:#fff;padding:24px max(4vw,16px) 20px}
+.band .in{max-width:1180px;margin:0 auto}
+.band h1{margin:0;font-size:clamp(26px,4vw,36px)}
+.band p{opacity:.9;margin:6px 0 0;max-width:760px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:14px;font-size:14px}
+.facts b{font:700 20px "Space Grotesk",sans-serif;display:block}
+.layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:220px 1fr;gap:34px;padding:24px max(4vw,16px) 80px}
+nav.toc{position:sticky;top:16px;align-self:start;font-size:14px}
+nav.toc a{display:block;padding:5px 10px;border-left:3px solid transparent;color:var(--muted);text-decoration:none}
+nav.toc a:hover{color:var(--ink)}
+nav.toc a.d1{border-color:var(--w1)}nav.toc a.d2{border-color:var(--w2)}nav.toc a.d3{border-color:var(--w3)}nav.toc a.d4{border-color:var(--w4)}
+nav.toc .sub{padding-left:22px;font-size:13px;border:0}
+@media(max-width:860px){.layout{grid-template-columns:1fr}nav.toc{position:static;display:flex;flex-wrap:wrap;gap:4px}nav.toc a{border:1px solid var(--line);border-radius:999px}nav.toc .sub{display:none}}
+section{padding-top:10px;margin-bottom:44px}
+.dhead{border-left:8px solid var(--wc);padding:4px 0 4px 14px;margin-bottom:14px}
+.dhead .w{font-size:14px;color:var(--muted)}
+.weights{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:10px 0 6px}
+.weights div{display:flex;align-items:center;justify-content:center;color:#fff;font:600 13px Inter,sans-serif}
+.box{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--chip);margin:12px 0}
+.box.rule{border-left:6px solid var(--indigo-t)}
+.box.trap{border-left:6px solid var(--red)}
+.box.trap h4{color:var(--red)}
+.box.ok{border-left:6px solid var(--ok)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+table{border-collapse:collapse;width:100%;margin:8px 0 14px;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+.tbl{overflow-x:auto}
+.rank{display:grid;grid-template-columns:28px 1fr;gap:4px 10px;align-items:baseline}
+.rank b{font:700 18px "Space Grotesk",sans-serif;color:var(--indigo-t)}
+.calc{display:grid;gap:10px}
+.calc label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:4px}
+.calc .ins{display:flex;flex-wrap:wrap;gap:10px}
+.calc input,.calc select{min-height:40px;border:1.5px solid var(--line);border-radius:8px;padding:0 10px;background:var(--paper);color:var(--ink);font:inherit;width:140px}
+.calc output{font:700 20px "Space Grotesk",sans-serif;color:var(--indigo-t)}
+.calc .how{font-size:14px;color:var(--muted)}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid currentColor;color:var(--ok);white-space:nowrap}
+.tag.red{color:var(--red)}
+.btn{min-height:36px;padding:0 12px;border-radius:9px;border:1.5px solid rgba(255,255,255,.5);background:transparent;color:#fff;cursor:pointer;font:500 14px Inter,sans-serif}
+.kw td:first-child{font-weight:600}
+.muted{color:var(--muted)}
+@media print{nav.toc,.btn{display:none}.layout{display:block}.box{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+ <h1>DVA-C03 80/20 expert guide</h1>
+ <p>The 20% of concepts that win 80% of the points, per domain: decision rules, traps, the numbers that matter, and the maths you must do in your head. Use it with the Memory Palace: read a section here, then drill the matching floor there.</p>
+ <div class="facts"><div><b>65</b>questions (50 scored)</div><div><b>130 min</b>≈ 2 min each</div><div><b>720 / 1000</b>to pass, compensatory</div><div><b>DVA-C03</b>live since 1 Dec 2026</div></div>
+</div></header>
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+ <a href="#overview">The exam in one screen</a>
+ <a href="#technique">How to read a question</a>
+ <a class="d1" href="#d1">D1 Development · 30%</a>
+ <a class="sub" href="#d1-lambda">Lambda</a><a class="sub" href="#d1-ddb">DynamoDB + RCU/WCU</a><a class="sub" href="#d1-msg">Messaging & streaming</a><a class="sub" href="#d1-api">API Gateway</a><a class="sub" href="#d1-data">Stores & caching</a><a class="sub" href="#d1-sdk">SDK & resilience</a><a class="sub" href="#d1-ai">AI services</a>
+ <a class="d2" href="#d2">D2 Security · 26%</a>
+ <a class="sub" href="#d2-iam">IAM & STS</a><a class="sub" href="#d2-auth">Cognito & API auth</a><a class="sub" href="#d2-enc">Encryption & KMS</a><a class="sub" href="#d2-secrets">Secrets, certs, PII</a><a class="sub" href="#d2-ai">AI security (new)</a>
+ <a class="d3" href="#d3">D3 Testing & Deployment · 22%</a>
+ <a class="sub" href="#d3-strat">Deployment strategies</a><a class="sub" href="#d3-cicd">CI/CD files & hooks</a><a class="sub" href="#d3-iac">CloudFormation, SAM, CDK</a><a class="sub" href="#d3-cont">Containers (new)</a><a class="sub" href="#d3-test">Testing & config</a>
+ <a class="d4" href="#d4">D4 Troubleshooting · 22%</a>
+ <a class="sub" href="#d4-obs">Which tool sees what</a><a class="sub" href="#d4-err">Error codes</a><a class="sub" href="#d4-scale">Scaling maths</a><a class="sub" href="#d4-perf">Performance knobs</a>
+ <a href="#last">Last 48 hours</a>
+</nav>
+<main>
+
+<section id="overview">
+<h2>The exam in one screen</h2>
+<div class="weights" role="img" aria-label="Domain weights: D1 30%, D2 26%, D3 22%, D4 22%">
+ <div style="flex:30;background:var(--w1)">D1 30%</div><div style="flex:26;background:var(--w2)">D2 26%</div><div style="flex:22;background:var(--w3)">D3 22%</div><div style="flex:22;background:var(--w4)">D4 22%</div>
+</div>
+<p class="muted">Compared with DVA-C02: D1 −2, D3 −2, D4 +4. Troubleshooting now matters as much as deployment, and AI security is a new task (2.3).</p>
+<h3>The 12 topics that carry the exam</h3>
+<div class="grid2">
+<div class="box rank">
+ <b>1</b><span><strong>Lambda</strong>: concurrency, invocation types, destinations/DLQ, VPC access, memory = CPU, packaging, versions/aliases.</span>
+ <b>2</b><span><strong>DynamoDB</strong>: keys, RCU/WCU maths, consistency, Query vs Scan, GSI/LSI, transactions, TTL, Streams, DAX.</span>
+ <b>3</b><span><strong>IAM + STS</strong>: roles everywhere, trust vs permissions policy, AssumeRole, evaluation order.</span>
+ <b>4</b><span><strong>API Gateway</strong>: stages, stage variables, caching, throttling/usage plans, authorizers, 429/502/504.</span>
+ <b>5</b><span><strong>Encryption</strong>: KMS envelope encryption, 4 KB rule, SSE-S3/KMS/C headers, bucket policies.</span>
+ <b>6</b><span><strong>SQS / SNS / EventBridge / Kinesis</strong>: pick the right one, visibility timeout, DLQ, FIFO, shards.</span>
+</div>
+<div class="box rank">
+ <b>7</b><span><strong>Deployment strategies</strong>: Beanstalk policies, CodeDeploy configs, canary vs linear, rollback.</span>
+ <b>8</b><span><strong>CloudFormation / SAM / CDK</strong>: sections, intrinsic functions, change sets, sam/cdk commands.</span>
+ <b>9</b><span><strong>Observability</strong>: CloudWatch metrics/logs/alarms, Logs Insights, EMF, X-Ray annotations, CloudTrail.</span>
+ <b>10</b><span><strong>Cognito</strong>: user pool (sign-in, JWT) vs identity pool (AWS credentials).</span>
+ <b>11</b><span><strong>Caching</strong>: ElastiCache strategies, DAX, API Gateway cache, CloudFront.</span>
+ <b>12</b><span><strong>New in C03</strong>: containers (ECR/ECS/EKS), Bedrock + Guardrails + AgentCore, Kiro, AppConfig, PrivateLink.</span>
+</div>
+</div>
+</section>
+
+<section id="technique">
+<h2>How to read a question</h2>
+<div class="grid2">
+<div class="box rule"><h4>Cue words decide the answer</h4><table class="kw"><tr><td>"least operational overhead"</td><td>Managed or serverless option; no EC2, no custom code</td></tr><tr><td>"most cost-effective"</td><td>Cheapest that still works: on-demand vs provisioned, caching, S3 lifecycle, Spot</td></tr><tr><td>"without code changes"</td><td>Config: env vars, stage variables, DAX, sampling rules, AppConfig</td></tr><tr><td>"real time"</td><td>Kinesis Data Streams (Firehose is near real time)</td></tr><tr><td>"decouple"</td><td>SQS (or SNS/EventBridge)</td></tr><tr><td>"all-or-nothing"</td><td>DynamoDB transactions / Step Functions</td></tr><tr><td>"temporary credentials"</td><td>STS / IAM role / Cognito identity pool</td></tr><tr><td>"audit, who did it"</td><td>CloudTrail</td></tr></table></div>
+<div class="box trap"><h4>The four distractor patterns</h4><ul>
+<li><strong>Invented feature.</strong> "Parameter Store access logs", "Lambda CPU allocation", "API Gateway user pools", "RemoveQueue". If you've never heard of the feature, it probably doesn't exist.</li>
+<li><strong>The twin.</strong> The right service's look-alike: user pool vs identity pool, BatchWrite vs TransactWrite, reserved vs provisioned concurrency.</li>
+<li><strong>True but irrelevant.</strong> A real feature that doesn't answer the question (Lambda layers to speed up code, more KCL consumers for a write throttle).</li>
+<li><strong>Overbuilt.</strong> Works, but with more effort than the cue words allow (custom Lambda cron when TTL exists).</li>
+</ul></div>
+</div>
+<div class="box"><strong>Circle NOT and EXCEPT.</strong> Read the last sentence first, then the scenario. For "select TWO", each option must be correct on its own. Unanswered = wrong, so never leave a blank. Flag anything over 2 minutes and come back.</div>
+</section>
+
+<!-- ================= D1 ================= -->
+<section id="d1" style="--wc:var(--w1)">
+<div class="dhead"><h2>Domain 1 · Development with AWS Services</h2><div class="w">30% of scored content · Tasks 1.1 code on AWS, 1.2 Lambda, 1.3 data stores</div></div>
+
+<h3 id="d1-lambda">Lambda: the rules that answer most questions</h3>
+<div class="grid2">
+<div class="box rule"><h4>Decision rules</h4><ul>
+<li>Slow, CPU-bound → <mark>raise memory</mark> (CPU scales with it; 1,769 MB ≈ 1 vCPU).</li>
+<li>Cold starts hurt → <mark>provisioned concurrency</mark>; Java/Python/.NET cheap fix → SnapStart.</li>
+<li>Protect a downstream or guarantee capacity → <mark>reserved concurrency</mark> (0 = kill switch).</li>
+<li>Reuse SDK clients/DB connections → <mark>initialize outside the handler</mark>; many DB connections → RDS Proxy.</li>
+<li>Reach private RDS → attach to VPC; reach internet from VPC → <mark>NAT gateway</mark>; S3/DynamoDB → gateway endpoint.</li>
+<li>Async failures with context → <mark>destinations</mark>; legacy/failure-only → DLQ (SQS/SNS).</li>
+<li>SQS batch with some failures → <mark>ReportBatchItemFailures</mark>. Stream poison pill → bisect batch + retries + on-failure destination.</li>
+<li>Who can call it → resource-based policy. What it can call → execution role.</li>
+</ul></div>
+<div class="box"><h4>Numbers</h4><table>
+<tr><td>Timeout</td><td>3 s default · <b>15 min max</b></td></tr>
+<tr><td>Memory, /tmp</td><td>128 MB–10,240 MB · /tmp 512 MB–10 GB</td></tr>
+<tr><td>Package</td><td>50 MB zip upload · 250 MB unzipped · 10 GB image</td></tr>
+<tr><td>Layers / env vars</td><td>5 layers · 4 KB env vars</td></tr>
+<tr><td>Concurrency</td><td>1,000 per Region default</td></tr>
+<tr><td>Async retries</td><td>2 (3 attempts), event age ≤ 6 h</td></tr>
+<tr><td>SQS trigger</td><td>visibility timeout ≥ 6 × function timeout</td></tr>
+</table>
+<div class="calc" id="c-conc"><h4>Concurrency calculator</h4><div class="ins"><label>Requests / second<input type="number" id="cc-r" value="100" min="0"></label><label>Avg duration (s)<input type="number" id="cc-d" value="0.5" step="0.1" min="0"></label></div><div>Needed concurrency: <output id="cc-o"></output></div><div class="how">Concurrency = requests per second × duration.</div></div>
+</div>
+</div>
+<div class="box trap"><h4>Traps</h4><ul><li>"Increase CPU allocation" (doesn't exist). "Use layers to make it faster" (no compute). "Deploy to more Regions for speed" (no).</li><li>Lambda in a public subnet still has no internet: ENIs never get public IPs.</li><li>Weighted alias routing needs <em>published versions</em>, not $LATEST.</li></ul></div>
+
+<h3 id="d1-ddb">DynamoDB: the single biggest point source</h3>
+<div class="grid2">
+<div class="box rule"><h4>Decision rules</h4><ul>
+<li>Need latest value → <mark>ConsistentRead=true</mark> (not on GSIs). <span class="tag red">you missed this</span></li>
+<li>Several items/tables all-or-nothing → <mark>TransactWriteItems</mark>, never BatchWriteItem. <span class="tag red">you missed this</span></li>
+<li>Back up to an S3 bucket you can download → <mark>Export to S3</mark> (needs PITR); on-demand/PITR backups aren't downloadable. <span class="tag red">you missed this</span></li>
+<li>Query a non-key attribute → GSI (any time, eventual only). Same PK, different sort, strong reads → LSI (creation only).</li>
+<li>Lost updates between writers → optimistic locking (version + ConditionExpression).</li>
+<li>Duplicate requests → conditional put <code>attribute_not_exists</code>.</li>
+<li>Expire items → TTL (epoch seconds, free, deletes within days). Archive on delete → Streams → Lambda → S3.</li>
+<li>Microsecond reads, no code change → DAX. Throttling → better partition key, backoff, capacity.</li>
+<li>Spiky/unknown traffic → on-demand. Steady → provisioned + auto scaling.</li>
+</ul></div>
+<div class="box"><h4>Capacity maths (always round up per item)</h4>
+<table><tr><th>Operation</th><th>Unit size</th><th>Cost</th></tr>
+<tr><td>Strongly consistent read</td><td>4 KB</td><td>1 RCU</td></tr><tr><td>Eventually consistent read</td><td>4 KB</td><td>0.5 RCU</td></tr><tr><td>Transactional read</td><td>4 KB</td><td>2 RCU</td></tr>
+<tr><td>Standard write</td><td>1 KB</td><td>1 WCU</td></tr><tr><td>Transactional write</td><td>1 KB</td><td>2 WCU</td></tr></table>
+<div class="calc"><h4>RCU / WCU calculator</h4><div class="ins"><label>Item size (KB)<input type="number" id="dd-s" value="6" step="0.5" min="0"></label><label>Per second<input type="number" id="dd-n" value="10" min="0"></label><label>Type<select id="dd-t"><option value="sr">Strong read</option><option value="er">Eventual read</option><option value="tr">Transactional read</option><option value="w">Write</option><option value="tw">Transactional write</option></select></label></div><div>Needed: <output id="dd-o"></output></div><div class="how" id="dd-h"></div></div>
+</div>
+</div>
+<div class="box"><h4>Practise these three in your head</h4><ul>
+<li>10 strong reads/s of 6 KB → 6/4=1.5→<b>2</b> × 10 = <b>20 RCU</b>.</li>
+<li>15 eventual reads/s of 9 KB → 9/4=2.25→<b>3</b> × 15 = 45 ÷ 2 = 22.5 → <b>23 RCU</b>.</li>
+<li>12 writes/s of 2.5 KB → <b>3</b> × 12 = <b>36 WCU</b>. Transactional: 72 WCU.</li></ul></div>
+<div class="box trap"><h4>Traps</h4><ul><li>FilterExpression does <em>not</em> reduce RCU (applied after the read). ProjectionExpression only trims the response.</li><li>BatchWriteItem: 25 items, not atomic, no updates. Retry UnprocessedItems.</li><li>Query/Scan pages stop at 1 MB → LastEvaluatedKey.</li><li>Item max 400 KB → big blobs go in S3.</li></ul></div>
+
+<h3 id="d1-msg">Messaging and streaming: pick the right pipe</h3>
+<div class="tbl"><table>
+<tr><th>Need</th><th>Pick</th><th>Remember</th></tr>
+<tr><td>Decouple producer and worker, buffer spikes</td><td><b>SQS standard</b></td><td>At-least-once, best-effort order, 256 KB, retention 4 d (1 min–14 d)</td></tr>
+<tr><td>Strict order + no duplicates</td><td><b>SQS FIFO</b></td><td>MessageGroupId for order, dedup 5 min, 300/3,000 TPS, DLQ must be FIFO</td></tr>
+<tr><td>One message to many subscribers</td><td><b>SNS fan-out → SQS</b></td><td>Filter policies; each queue gets a copy</td></tr>
+<tr><td>Route by event content, SaaS events, schedules, replay</td><td><b>EventBridge</b></td><td>Rules + patterns, Scheduler, archive & replay, cross-account buses</td></tr>
+<tr><td>Ordered real-time stream, replay, many consumers</td><td><b>Kinesis Data Streams</b></td><td>Shard 1 MB/s or 1,000 rec/s in, 2 MB/s out; order per partition key</td></tr>
+<tr><td>Deliver a stream to S3/OpenSearch/Redshift, no code</td><td><b>Data Firehose</b></td><td>Buffered near real time, Lambda transform, no replay</td></tr>
+<tr><td>Multi-step workflow with retries, branches, human wait</td><td><b>Step Functions</b></td><td>Standard ≤1 yr exactly-once; Express ≤5 min high-volume</td></tr>
+</table></div>
+<div class="grid2">
+<div class="box rule"><h4>SQS knobs</h4><ul><li>Message reappears while still processing → raise <mark>visibility timeout</mark> (default 30 s, max 12 h) or ChangeMessageVisibility.</li><li>Empty receives cost money → <mark>long polling</mark> (WaitTimeSeconds up to 20).</li><li>Poison messages → DLQ with maxReceiveCount.</li><li>Delay delivery → DelaySeconds (≤15 min). Payload > 256 KB → Extended Client Library + S3.</li><li>Standard → FIFO? Not possible: create a new queue.</li></ul></div>
+<div class="box rule"><h4>Kinesis knobs</h4><ul><li>ProvisionedThroughputExceeded → <mark>backoff</mark>, spread partition keys, <mark>add shards</mark> (split).</li><li>Consumers lag with many apps → <mark>enhanced fan-out</mark>.</li><li>KCL: one worker per shard max; leases in DynamoDB.</li><li>Record data arrives base64-encoded in Lambda events.</li></ul></div>
+</div>
+
+<h3 id="d1-api">API Gateway</h3>
+<div class="grid2">
+<div class="box rule"><h4>Decision rules</h4><ul>
+<li>Same answers, fewer backend calls → <mark>stage cache</mark> (TTL 300 s default, 3,600 max).</li>
+<li>Sell tiers, quotas, throttling per customer → <mark>usage plans + API keys</mark>. Keys identify, they don't authenticate.</li>
+<li>Reshape request/response (non-proxy) → <mark>mapping templates</mark> (VTL). Validate body → request validators/models.</li>
+<li>Per-environment values (Lambda alias) → <mark>stage variables</mark>.</li>
+<li>Changes not visible → <mark>deploy to the stage</mark>.</li>
+<li>Test a % of prod → canary on the stage. Separate beta for devs → new stage.</li>
+<li>Browser blocked → enable CORS (OPTIONS + headers; proxy integration: Lambda returns headers).</li>
+</ul></div>
+<div class="box"><h4>Numbers & codes</h4><table><tr><td>Integration timeout</td><td>29 s default</td></tr><tr><td>Account throttle</td><td>10,000 rps, 5,000 burst / Region</td></tr><tr><td>429</td><td>throttled / quota → backoff</td></tr><tr><td>502</td><td>bad Lambda proxy response format</td></tr><tr><td>504</td><td>integration timeout</td></tr><tr><td>403</td><td>auth/resource policy, wrong path, missing key</td></tr></table></div>
+</div>
+
+<h3 id="d1-data">Data stores and caching</h3>
+<div class="grid2">
+<div class="box rule"><h4>Choose the store by access pattern</h4><ul>
+<li>Key-value at any scale, flexible schema → DynamoDB.</li><li>Relational, joins, transactions → RDS/Aurora (read-heavy → read replicas; HA → Multi-AZ).</li>
+<li>Objects/files → S3 (lifecycle → Glacier tiers). SQL on S3 files → Athena. Full-text search → OpenSearch.</li>
+<li>Sub-ms cache / sessions → ElastiCache (Redis/Valkey for persistence & structures; Memcached for simple, multithreaded).</li></ul></div>
+<div class="box rule"><h4>Caching strategies</h4><ul>
+<li><b>Lazy loading</b>: cache on miss, may be stale, only requested data cached.</li><li><b>Write-through</b>: update cache on every write, always fresh, caches unread data.</li><li>Add <b>TTL</b> to both. DynamoDB → <b>DAX</b>. Static/edge → <b>CloudFront</b>. API responses → <b>API Gateway cache</b>.</li></ul>
+<h4 style="margin-top:10px">S3 numbers</h4><ul><li>Multipart: recommended > 100 MB, required > 5 GB, object max 5 TB.</li><li>3,500 writes / 5,500 reads per second per prefix.</li><li>Glacier Flexible: Expedited 1–5 min, Standard 3–5 h, Bulk 5–12 h.</li></ul></div>
+</div>
+
+<h3 id="d1-sdk">SDK, CLI and resilience</h3>
+<div class="box rule"><ul>
+<li>Throttling or 5xx → <mark>exponential backoff with jitter</mark> (SDKs do it). Don't retry 4xx validation/permission errors.</li>
+<li>Credential chain: code → env vars → shared config/profile → container/instance role. A stale env var overrides the role.</li>
+<li>Safe retries → idempotency keys. Graceful degradation → fallbacks, circuit breakers, cached responses.</li>
+<li>Useful CLI: <code>--profile</code>, <code>--region</code>, <code>--query</code>, <code>--page-size</code>, <code>--dry-run</code>, <code>sts get-caller-identity</code>, <code>sts decode-authorization-message</code>.</li>
+</ul></div>
+
+<h3 id="d1-ai">AI services you integrate (new in C03)</h3>
+<div class="grid2">
+<div class="box rule"><h4>What each one is for</h4><ul>
+<li><b>Amazon Bedrock</b>: call foundation models by API. Converse/ConverseStream = one API for all models; tool use lets the model ask your code to run a function. Knowledge Bases = managed RAG.</li>
+<li><b>Bedrock AgentCore</b>: run agents in production. Runtime (isolated sessions), Gateway (APIs/Lambda → MCP tools), Memory, Identity (OAuth to other services), Code Interpreter, Browser, Observability, Policy.</li>
+<li><b>Kiro</b>: AI IDE for developers. Spec-driven (requirements → design → tasks), steering files, agent hooks on IDE events.</li>
+<li><b>Amazon Quick</b>: AI workspace for business users (research, BI, automations).</li></ul></div>
+<div class="box trap"><h4>Traps</h4><ul><li>SageMaker AI, Strands Agents, AppSync and Amazon Q Developer are <em>not</em> in C03 scope: they're likely distractors.</li><li>Model selection, prompt engineering and RAG design are out of scope; know the services, not ML theory.</li><li>Bedrock ThrottlingException → backoff, cross-Region inference profile, or provisioned throughput.</li></ul></div>
+</div>
+</section>
+
+<!-- ================= D2 ================= -->
+<section id="d2" style="--wc:var(--w2)">
+<div class="dhead"><h2>Domain 2 · Security</h2><div class="w">26% · Tasks 2.1 authN/authZ, 2.2 encryption & sensitive data, 2.3 AI security (new)</div></div>
+
+<h3 id="d2-iam">IAM and STS</h3>
+<div class="grid2">
+<div class="box rule"><h4>Decision rules</h4><ul>
+<li>Evaluation: <mark>explicit deny</mark> → SCP/boundary caps → explicit allow → implicit deny.</li>
+<li>App on EC2/ECS/Lambda → <mark>role</mark>, never access keys in code or AMIs.</li>
+<li>Cross-account → role in target with trust policy + <code>sts:AssumeRole</code>; third parties add <mark>ExternalId</mark>.</li>
+<li>A role needs two policies: <b>trust</b> (who can assume) + <b>permissions</b> (what it can do).</li>
+<li>Per-user folder with one policy → <mark>policy variables</mark> (<code>${aws:username}</code>).</li>
+<li>Cap a user/role → permissions boundary; cap accounts → SCP.</li>
+<li>Deploy fails with AccessDenied while assigning a role → missing <code>iam:PassRole</code>.</li>
+<li>ECS: <b>task role</b> = your code; <b>execution role</b> = pull image, logs, secrets.</li></ul></div>
+<div class="box trap"><h4>Traps</h4><ul><li>Principal element is not allowed in identity policies.</li><li>Billing console needs IAM access <em>activated</em> once, plus a policy.</li><li>CloudFront key pairs: only root can create (prefer trusted key groups).</li><li>Env var credentials silently beat the instance role.</li></ul></div>
+</div>
+
+<h3 id="d2-auth">Cognito and API authentication</h3>
+<div class="tbl"><table>
+<tr><th>Need</th><th>Pick</th></tr>
+<tr><td>Sign-up/sign-in, MFA, JWT tokens for your app</td><td><b>Cognito user pool</b></td></tr>
+<tr><td>Temporary AWS credentials for users (incl. federated, guests) to call S3/DynamoDB</td><td><b>Cognito identity pool</b> <span class="tag red">you missed this</span></td></tr>
+<tr><td>Users only touch their own DynamoDB items</td><td>Identity pool role + <code>dynamodb:LeadingKeys</code> = <code>${cognito-identity.amazonaws.com:sub}</code></td></tr>
+<tr><td>API for app users with JWT</td><td>Cognito user pool authorizer</td></tr>
+<tr><td>API for AWS principals</td><td>IAM authorization (SigV4)</td></tr>
+<tr><td>Custom/third-party token, headers, logic</td><td>Lambda authorizer (TOKEN or REQUEST)</td></tr>
+<tr><td>Time-limited access to one S3 object</td><td>S3 presigned URL (≤7 days with IAM user; ends with role session)</td></tr>
+<tr><td>Restricted content via CDN</td><td>CloudFront signed URL (one file) / signed cookies (many files) + OAC on the bucket</td></tr>
+</table></div>
+
+<h3 id="d2-enc">Encryption and KMS</h3>
+<div class="grid2">
+<div class="box rule"><h4>Decision rules</h4><ul>
+<li>Data &gt; 4 KB → <mark>envelope encryption</mark>: GenerateDataKey, encrypt locally, store encrypted key with data, discard plaintext key.</li>
+<li>Need key later → GenerateDataKeyWithoutPlaintext.</li>
+<li>KMS throttling → data key caching (Encryption SDK), S3 Bucket Key, quota increase.</li>
+<li>SSE-KMS upload AccessDenied → needs <code>kms:GenerateDataKey</code>; download needs <code>kms:Decrypt</code>.</li>
+<li>Enforce encryption on upload → Deny <code>s3:PutObject</code> with <code>StringNotEquals</code> on <code>s3:x-amz-server-side-encryption</code> (or Null = true).</li>
+<li>Enforce TLS → Deny when <code>aws:SecureTransport</code> = false.</li>
+<li>Server never sees plaintext → client-side encryption.</li></ul></div>
+<div class="box"><h4>Header values</h4><table><tr><td>SSE-S3</td><td><code>AES256</code> (default for new objects)</td></tr><tr><td>SSE-KMS</td><td><code>aws:kms</code> (+ key-id header)</td></tr><tr><td>DSSE-KMS</td><td><code>aws:kms:dsse</code></td></tr><tr><td>SSE-C</td><td>your key sent with every request (HTTPS only)</td></tr></table>
+<h4>KMS facts</h4><ul><li>Every key has a key policy; cross-account needs key policy + caller IAM.</li><li>Grants = temporary delegated use. Encryption context = extra authenticated data.</li><li>Rotation: automatic yearly (configurable 90–2,560 days); imported material can't auto-rotate.</li></ul></div>
+</div>
+
+<h3 id="d2-secrets">Secrets, certificates and sensitive data</h3>
+<div class="grid2">
+<div class="box rule"><ul>
+<li>Automatic rotation of DB credentials → <mark>Secrets Manager</mark>. Config and cheap secrets → <mark>Parameter Store</mark> SecureString (standard 4 KB free; advanced 8 KB + policies).</li>
+<li>Lambda reads secrets often → Parameters and Secrets Lambda Extension (cache).</li>
+<li>CodeBuild → <code>env: secrets-manager / parameter-store</code>. ECS → <code>secrets: valueFrom</code>.</li>
+<li>Public TLS for ALB/CloudFront/API → ACM (free, auto-renew). CloudFront/edge API → cert in <mark>us-east-1</mark>.</li>
+<li>Internal/mTLS certs → AWS Private CA. Dev SSH keys → ssh-keygen / EC2 key pair; no port 22 → Session Manager.</li>
+</ul></div>
+<div class="box rule"><h4>PII / PHI</h4><ul><li>Find PII in S3 → <b>Macie</b>.</li><li>Mask PII in CloudWatch Logs → <b>log group data protection policy</b> (<code>logs:Unmask</code> to view).</li><li>Mask PII in model inputs/outputs → <b>Bedrock Guardrails</b> sensitive information filter.</li><li>Least privilege + encryption on everything holding it.</li></ul></div>
+</div>
+
+<h3 id="d2-ai">AI security: Task 2.3 (entirely new)</h3>
+<div class="tbl"><table>
+<tr><th>Skill</th><th>Exam answer</th></tr>
+<tr><td>2.3.1 Request and manage access</td><td>IAM <code>bedrock:InvokeModel</code> scoped to model/inference-profile ARNs; SCPs to restrict models org-wide</td></tr>
+<tr><td>2.3.2 Data privacy in transit</td><td>Interface VPC endpoint (PrivateLink) for Bedrock + endpoint policy; Bedrock doesn't train on or share your prompts/outputs</td></tr>
+<tr><td>2.3.3 Filter inputs and outputs</td><td><b>Bedrock Guardrails</b>: content filters, denied topics, word filters, PII mask/block, prompt-attack filter, contextual grounding; ApplyGuardrail works without invoking a model</td></tr>
+<tr><td>2.3.4 Secure agent interactions</td><td>Least-privilege tool authorization (AgentCore Gateway + Policy), per-session isolation (AgentCore Runtime), human-in-the-loop confirmation for sensitive actions</td></tr>
+<tr><td>2.3.5 Protect logs</td><td>Invocation logging is off by default; when on, KMS-encrypt the destination, mask with data protection policies, restrict who can read</td></tr>
+</table></div>
+<div class="box trap"><h4>Traps</h4><ul><li>A longer system prompt is not a security control. Guardrails + least privilege are.</li><li>Never let model output directly trigger privileged actions without validation.</li><li>Designing guardrail <em>frameworks</em> and governance is out of scope; configuring Guardrails in an app is in scope.</li></ul></div>
+</section>
+
+<!-- ================= D3 ================= -->
+<section id="d3" style="--wc:var(--w3)">
+<div class="dhead"><h2>Domain 3 · Testing and Deployment</h2><div class="w">22% · Tasks 3.1 prepare artifacts, 3.2 testing, 3.3 CI/CD deployment</div></div>
+
+<h3 id="d3-strat">Deployment strategies: one table to rule them</h3>
+<div class="tbl"><table>
+<tr><th>Platform</th><th>Option</th><th>Downtime</th><th>Extra cost</th><th>Rollback</th><th>Pick when…</th></tr>
+<tr><td rowspan="5">Beanstalk</td><td>All at once</td><td>Yes</td><td>No</td><td>Redeploy</td><td>Fastest, dev, downtime OK</td></tr>
+<tr><td>Rolling</td><td>No (reduced capacity)</td><td>No</td><td>Redeploy</td><td>No extra cost</td></tr>
+<tr><td>Rolling + additional batch</td><td>No (full capacity)</td><td>Small</td><td>Redeploy</td><td>Full capacity, low cost</td></tr>
+<tr><td>Immutable</td><td>No</td><td>2× briefly</td><td>Terminate new ASG</td><td>Safest in-environment, fast rollback</td></tr>
+<tr><td>Traffic splitting</td><td>No</td><td>2× briefly</td><td>Shift back</td><td>Canary % on Beanstalk</td></tr>
+<tr><td>Beanstalk</td><td>Blue/green</td><td>No</td><td>2× env</td><td>Swap URLs back</td><td>Whole new environment, CNAME swap</td></tr>
+<tr><td>CodeDeploy EC2</td><td>In-place: OneAtATime / HalfAtATime / AllAtOnce, or blue/green</td><td>Depends</td><td>B/G: new instances</td><td>Auto on alarm</td><td>EC2/on-prem with agent</td></tr>
+<tr><td>CodeDeploy Lambda/ECS</td><td>Canary · Linear · AllAtOnce</td><td>No</td><td>No</td><td>Shift back</td><td>Always blue/green traffic shifting</td></tr>
+<tr><td>API Gateway</td><td>Stage canary</td><td>No</td><td>No</td><td>Promote/delete canary</td><td>% of stage traffic to new deployment</td></tr>
+<tr><td>ECS / EKS</td><td>Rolling (min/max %, maxSurge/maxUnavailable)</td><td>No</td><td>Small</td><td>Circuit breaker / rollout undo</td><td>Containers</td></tr>
+</table></div>
+<div class="box"><strong>Canary vs linear:</strong> <code>Canary10Percent5Minutes</code> = 10%, wait 5 min, then 100%. <code>Linear10PercentEvery1Minute</code> = +10% each minute. Rollback in CodeDeploy is a <em>new deployment</em> of the last good revision.</div>
+
+<h3 id="d3-cicd">CI/CD files, phases and hooks</h3>
+<div class="grid2">
+<div class="box rule"><h4>Know which file is whose</h4><table><tr><td><code>buildspec.yml</code></td><td>CodeBuild: install → pre_build → build → post_build, artifacts, cache, env (secrets-manager/parameter-store)</td></tr><tr><td><code>appspec.yml</code></td><td>CodeDeploy: files + lifecycle hooks</td></tr><tr><td><code>.ebextensions/*.config</code></td><td>Beanstalk environment config in the bundle</td></tr><tr><td><code>.platform/hooks/</code></td><td>Beanstalk deploy hooks (AL2+)</td></tr><tr><td><code>cron.yaml</code></td><td>Beanstalk worker periodic tasks</td></tr><tr><td><code>samconfig.toml</code></td><td>Saved <code>sam deploy --guided</code> settings</td></tr></table></div>
+<div class="box rule"><h4>CodeDeploy hooks</h4><p><b>EC2:</b> ApplicationStop → BeforeInstall → (Install) → AfterInstall → ApplicationStart → ValidateService. With a load balancer: Before/AfterBlockTraffic and Before/AfterAllowTraffic.</p><p><b>Lambda:</b> BeforeAllowTraffic, AfterAllowTraffic.</p><p><b>ECS:</b> BeforeInstall, AfterInstall, AfterAllowTestTraffic, BeforeAllowTraffic, AfterAllowTraffic.</p><ul><li>EC2 needs the CodeDeploy <b>agent</b> + instance role.</li><li>CodePipeline: manual approval action; build once, promote the same artifact.</li><li>Build too long → CodeBuild <b>build timeout</b>. Slow deps → cache / CodeArtifact.</li></ul></div>
+</div>
+<div class="box trap"><h4>Trap</h4>CodeCommit is closed to new customers and missing from the C03 in-scope list. Expect GitHub via CodeConnections as the source in new questions.</div>
+
+<h3 id="d3-iac">CloudFormation, SAM, CDK</h3>
+<div class="grid2">
+<div class="box rule"><h4>CloudFormation</h4><ul><li>Only <b>Resources</b> is required. Parameters = typed in at deploy; Mappings = known in advance (<code>!FindInMap</code>, 3 args); Conditions on Resources/Outputs.</li><li><code>!Ref</code> = ID/parameter; <code>!GetAtt</code> = attribute (ARN, DNS); <code>!Sub</code> strings; <code>!ImportValue</code> exports (unique per Region).</li><li>Preview → <b>change set</b>. Out-of-band changes → <b>drift detection</b>.</li><li>Keep data on delete → <code>DeletionPolicy: Retain/Snapshot</code>.</li><li>Wait for instance config → <code>CreationPolicy</code> + <code>cfn-signal</code>.</li><li>Custom logic → custom resource (Lambda). Many accounts/Regions → StackSets.</li><li>UPDATE_ROLLBACK_FAILED → fix, then ContinueUpdateRollback.</li></ul></div>
+<div class="box rule"><h4>SAM and CDK commands</h4><table>
+<tr><td><code>sam build</code> / <code>sam deploy --guided</code></td><td>Build, then deploy with prompts saved</td></tr>
+<tr><td><code>sam local invoke</code> / <code>start-api</code></td><td>Run locally in Docker</td></tr>
+<tr><td><code>sam local generate-event</code></td><td>Sample S3/SQS/API events for tests</td></tr>
+<tr><td><code>sam sync --watch</code></td><td>Fast cloud sync while coding</td></tr>
+<tr><td><code>cdk init → synth → deploy</code></td><td>CDK workflow; <code>cdk bootstrap</code> once per account/Region; <code>cdk diff</code> to compare</td></tr>
+<tr><td>CDK assertions</td><td>Unit-test templates (<code>Template.fromStack</code>)</td></tr></table>
+<p><code>Transform: AWS::Serverless-2016-10-31</code> = SAM. <code>AutoPublishAlias</code> + <code>DeploymentPreference</code> = CodeDeploy traffic shifting.</p></div>
+</div>
+
+<h3 id="d3-cont">Containers (new explicit skills)</h3>
+<div class="grid2">
+<div class="box rule"><ul>
+<li>Push: <code>aws ecr get-login-password | docker login …</code> → tag → push.</li>
+<li>Clean old images → <b>ECR lifecycle policy</b>. Stop tag overwrite → <b>tag immutability</b>. CVEs → image scanning.</li>
+<li>ECS task definition = image, CPU/mem, ports, env, secrets, roles, logs. Service = desired count + ALB.</li>
+<li>Rolling: <code>minimumHealthyPercent</code>/<code>maximumPercent</code>; auto rollback → deployment circuit breaker; blue/green → CodeDeploy.</li>
+<li>Many tasks on one host → dynamic port mapping. Fargate → awsvpc, one ENI per task, EFS for shared storage.</li></ul></div>
+<div class="box rule"><h4>EKS bits</h4><ul><li>Deployment manifest: <code>maxSurge</code>/<code>maxUnavailable</code>; <code>kubectl rollout undo</code>.</li><li><b>Liveness</b> probe → restart stuck container. <b>Readiness</b> probe → withhold traffic until ready.</li><li>Pod permissions → IRSA or EKS Pod Identity.</li><li>Lambda can also ship as a container image (≤10 GB from ECR).</li></ul></div>
+</div>
+
+<h3 id="d3-test">Testing, environments and configuration</h3>
+<div class="box rule"><ul>
+<li>Frontend needs an API before backend exists → <b>API Gateway mock integration</b>.</li>
+<li>Test Lambda with real-shaped payloads → console/shareable test events, <code>sam local generate-event</code>.</li>
+<li>Environments: Lambda aliases, image tags, API stages + stage variables, Amplify branches, Copilot environments.</li>
+<li>Feature flags / config rolled out gradually with alarm rollback → <b>AppConfig</b>. Static config → Parameter Store; secrets → Secrets Manager.</li>
+<li>AI-generated tests and regression automation → Kiro (specs/tasks, hooks).</li></ul></div>
+</section>
+
+<!-- ================= D4 ================= -->
+<section id="d4" style="--wc:var(--w4)">
+<div class="dhead"><h2>Domain 4 · Troubleshooting and Optimization</h2><div class="w">22% (up from 18%) · Tasks 4.1 root cause, 4.2 observability, 4.3 optimization</div></div>
+<p>Your practice tests had more troubleshooting questions (27%) than the official weight. Treat this domain as a full quarter of the exam.</p>
+
+<h3 id="d4-obs">Which tool sees what</h3>
+<div class="tbl"><table>
+<tr><th>Question asks…</th><th>Tool</th><th>Key detail</th></tr>
+<tr><td>Who called which AWS API, when, from where</td><td><b>CloudTrail</b></td><td>Management events on by default (90 days); data events opt-in</td></tr>
+<tr><td>Numbers over time, alarms</td><td><b>CloudWatch metrics</b></td><td>EC2 memory/disk need the CloudWatch agent; detailed monitoring = 1 min</td></tr>
+<tr><td>Search application logs</td><td><b>CloudWatch Logs Insights</b></td><td><code>fields | filter | stats | sort | limit</code></td></tr>
+<tr><td>Turn log lines into a metric</td><td><b>Metric filter</b></td><td>Only new data; then alarm</td></tr>
+<tr><td>Stream logs to Lambda/Kinesis/Firehose</td><td><b>Subscription filter</b></td><td>Real time</td></tr>
+<tr><td>Custom metrics from Lambda cheaply</td><td><b>EMF</b> (structured logs)</td><td>No PutMetricData calls</td></tr>
+<tr><td>One request across services, slow hop</td><td><b>X-Ray</b></td><td>Annotations indexed (filter); metadata not; daemon on UDP 2000</td></tr>
+<tr><td>Per-request client IP + latency at ALB</td><td><b>ALB access logs</b></td><td>Off by default, to S3</td></tr>
+<tr><td>IP traffic accepted/rejected</td><td><b>VPC Flow Logs</b></td><td>No payloads, no app errors</td></tr>
+<tr><td>Proactive endpoint checks</td><td><b>CloudWatch Synthetics</b></td><td>Canaries on a schedule</td></tr>
+<tr><td>Notify on deploy done / pipeline failed / quota near</td><td><b>EventBridge → SNS</b>, alarms on Service Quotas</td><td>Skill 4.2.3</td></tr>
+<tr><td>AI suggestions for root cause</td><td>CloudWatch investigations, Kiro</td><td>Skill 4.1.5</td></tr>
+</table></div>
+<div class="box trap"><h4>X-Ray traps</h4><ul><li>Works locally, not on EC2 → daemon not running or instance role lacks <code>xray:PutTraceSegments</code>. Sampling isn't the cause.</li><li>Lambda → turn on active tracing (no daemon to install). ECS/EKS → daemon/ADOT sidecar.</li><li>Default sampling: first request each second + 5% of the rest; change rules without redeploying.</li></ul></div>
+
+<h3 id="d4-err">Error codes and what to do</h3>
+<div class="tbl"><table>
+<tr><th>Error</th><th>Meaning</th><th>Fix</th></tr>
+<tr><td>Lambda 429 / TooManyRequestsException</td><td>Concurrency exhausted or reserved too low</td><td>Raise limits, reserved/provisioned concurrency, backoff</td></tr>
+<tr><td>DynamoDB ProvisionedThroughputExceeded</td><td>Capacity or hot partition</td><td>Backoff, better key, on-demand/auto scaling, DAX for reads</td></tr>
+<tr><td>Kinesis ProvisionedThroughputExceeded</td><td>Shard limit</td><td>Backoff, spread keys, split shards</td></tr>
+<tr><td>S3 503 Slow Down</td><td>Prefix request rate</td><td>Spread prefixes, backoff</td></tr>
+<tr><td>KMS ThrottlingException</td><td>KMS request quota</td><td>Data key caching, Bucket Keys, quota increase</td></tr>
+<tr><td>AccessDenied (encoded message)</td><td>IAM denied</td><td><code>sts decode-authorization-message</code>, CloudTrail, policy simulator</td></tr>
+<tr><td>Lambda timeout calling internet from VPC</td><td>No route</td><td>NAT gateway</td></tr>
+<tr><td>ALB 502 / 503 / 504</td><td>Bad target response / no healthy targets / target timeout</td><td>Check target health, health check path, SGs, timeouts</td></tr>
+<tr><td>CloudFormation ROLLBACK</td><td>A resource failed</td><td>First FAILED event in stack Events</td></tr>
+</table></div>
+
+<h3 id="d4-scale">Scaling maths you must do in your head</h3>
+<div class="grid2">
+<div class="box calc"><h4>SQS backlog per instance</h4><div class="ins"><label>Messages visible<input type="number" id="sq-m" value="1500" min="0"></label><label>InService instances<input type="number" id="sq-i" value="10" min="1"></label><label>Acceptable latency (s)<input type="number" id="sq-l" value="10" min="0"></label><label>Seconds per message<input type="number" id="sq-p" value="0.1" step="0.05" min="0.01"></label></div><div>Backlog per instance <output id="sq-b"></output> vs target <output id="sq-t"></output></div><div class="how" id="sq-h"></div></div>
+<div class="box calc"><h4>Kinesis shards needed</h4><div class="ins"><label>Records / second<input type="number" id="ks-r" value="3000" min="0"></label><label>Avg record (KB)<input type="number" id="ks-s" value="2" step="0.5" min="0"></label></div><div>Shards: <output id="ks-o"></output></div><div class="how" id="ks-h"></div></div>
+</div>
+<div class="box rule"><ul><li>Scale ECS/EC2 workers on <mark>backlog per instance</mark> with target tracking, not raw queue length.</li><li>Target tracking is recommended; step scaling when you manage alarms yourself.</li><li>ASG spans AZs in one Region, never Regions. Cross-zone: ALB on by default; NLB off.</li></ul></div>
+
+<h3 id="d4-perf">Performance knobs (task 4.3)</h3>
+<div class="tbl"><table>
+<tr><th>Symptom</th><th>Knob</th></tr>
+<tr><td>Lambda slow / CPU-bound</td><td>More memory (Power Tuning to find the sweet spot)</td></tr>
+<tr><td>Cold-start latency</td><td>Provisioned concurrency, SnapStart, smaller package, init outside handler</td></tr>
+<tr><td>Too many DB connections</td><td>RDS Proxy, connection pooling</td></tr>
+<tr><td>Read-heavy repeated queries</td><td>ElastiCache (RDS), DAX (DynamoDB), API cache, CloudFront</td></tr>
+<tr><td>Stale CloudFront content</td><td>Invalidate or version file names</td></tr>
+<tr><td>Low CloudFront hit ratio</td><td>Cache policy: forward fewer headers/cookies/query strings</td></tr>
+<tr><td>SQS cost / chattiness</td><td>Batching (10), long polling, Lambda batch window</td></tr>
+<tr><td>One event, many consumers</td><td>SNS fan-out to SQS, or EventBridge</td></tr>
+<tr><td>Find bottleneck</td><td>X-Ray service map, CloudWatch metrics, Application Signals</td></tr>
+</table></div>
+</section>
+
+<section id="last">
+<h2>Last 48 hours</h2>
+<div class="grid2">
+<div class="box ok"><h4>Do</h4><ul><li><a href="palace.html">Memory palace</a>: filter "Missed in practice", then each domain, in <b>multiple-choice</b> mode.</li><li>Look-alikes tab with differences hidden: say each one aloud.</li><li>Numbers tab with numbers hidden.</li><li>Redo the three RCU/WCU examples and the SQS backlog maths on paper.</li><li>One timed <a href="exam.html">mock exam</a>, answering <em>every</em> question: in your exported attempts most questions were left unanswered, so there is no real score yet.</li></ul></div>
+<div class="box trap"><h4>Don't</h4><ul><li>Learn new services. C03 rewards breadth on the 12 topics above.</li><li>Trust old C02 answers about CodeCommit, AppSync, Q Developer or S3 eventual consistency.</li><li>Overthink: the simplest managed option that meets every constraint wins.</li></ul></div>
+</div>
+</section>
+</main></div>
+<script>
+(()=>{const $=id=>document.getElementById(id);
+const v=id=>+$(id).value||0;
+function cc(){$('cc-o').textContent=Math.ceil(v('cc-r')*v('cc-d'))}
+function dd(){const s=v('dd-s'),n=v('dd-n'),t=$('dd-t').value;let u,how;
+ if(t==='w'||t==='tw'){u=Math.ceil(s/1)*n*(t==='tw'?2:1);how=`${s} KB → ${Math.ceil(s)} × 1 KB units × ${n}/s${t==='tw'?' × 2 (transactional)':''} = ${u} WCU`;$('dd-o').textContent=u+' WCU'}
+ else{const units=Math.ceil(s/4);let r=units*n;if(t==='er')r=Math.ceil(r/2);if(t==='tr')r=r*2;how=`${s} KB → ${units} × 4 KB units × ${n}/s${t==='er'?' ÷ 2 (eventual), round up':t==='tr'?' × 2 (transactional)':''} = ${r} RCU`;$('dd-o').textContent=r+' RCU'}
+ $('dd-h').textContent=how}
+function sq(){const b=v('sq-m')/Math.max(1,v('sq-i')),t=v('sq-l')/Math.max(.0001,v('sq-p'));$('sq-b').textContent=Math.round(b*10)/10;$('sq-t').textContent=Math.round(t*10)/10;const need=Math.ceil(v('sq-m')/t);$('sq-h').textContent=b>t?`Above target: scale out to ${need} instances (+${need-v('sq-i')}).`:'At or below target: no scale-out needed.'}
+function ks(){const r=v('ks-r'),s=v('ks-s');const byRec=Math.ceil(r/1000),byMB=Math.ceil(r*s/1024);$('ks-o').textContent=Math.max(1,byRec,byMB);$('ks-h').textContent=`Records: ${r}/1,000 → ${byRec}. Throughput: ${(r*s/1024).toFixed(2)} MB/s ÷ 1 MB/s → ${byMB}. Take the larger.`}
+['cc-r','cc-d'].forEach(i=>$(i).oninput=cc);['dd-s','dd-n','dd-t'].forEach(i=>$(i).oninput=dd);$('dd-t').onchange=dd;['sq-m','sq-i','sq-l','sq-p'].forEach(i=>$(i).oninput=sq);['ks-r','ks-s'].forEach(i=>$(i).oninput=ks);
+cc();dd();sq();ks();})();
+</script>
+</body>
+</html>
