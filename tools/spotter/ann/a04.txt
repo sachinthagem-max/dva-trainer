@@ -1,0 +1,155 @@
+@T2Q40
+t c:over 1MB of data|r:encrypted and decrypted at runtime|s:Lambda
+k 3:Envelope Encryption and reference the data as file
+w 0:env vars max 4 KB|1:KMS direct limit 4 KB|2:4 KB limits on both
+e >4 KB data with KMS → envelope encryption (data key); large payload → file, not env var
+
+@T2Q41
+t r:updated simultaneously using an all-or-nothing operation|s:DynamodDB
+k 2:`TransactWriteItems`
+w 0:async, not atomic|1:batch isn't all-or-nothing|3:async, not atomic
+e All-or-nothing across DynamoDB tables → TransactWriteItems
+
+@T2Q42
+t s:AWS Account A|r:access patient data|r:multiple S3 buckets in another AWS Account B
+k 3:IAM role with S3 access in Account B and set Account A as a trusted entity / assume the role
+w 0:moves the workload, not access|1:works but per-bucket policies, weaker|2:trust is set on the wrong side
+e Cross-account access → role in target account trusting source; source assumes it
+
+@T2Q43
+t s:gp2|r:hit the max IOPS
+k 3:5.3 TiB
+w 0:too small|1:max size, not IOPS cap|2:wrong math
+e gp2 → 3 IOPS/GiB, cap 16,000 → ~5,334 GiB (5.3 TiB)
+
+@T2Q44
+t r:REST API|r:serverless architecture paradigm
+k 3:API Gateway exposing Lambda
+w 0:EC2 servers|1:wrong way round|2:EC2 servers
+e Serverless REST API → API Gateway + Lambda
+
+@T2Q45
+t s:appspec.yml|r:final lifecycle event should be specified to verify the deployment success
+k 2:ValidateService
+w 0:starts app, before validation|1:after install, before start|3:traffic shift (ELB), not a script hook
+e CodeDeploy verify step → ValidateService (last hook)
+
+@T2Q46
+t c:CPU-bound|r:fast response time|s:Lambda
+k 2:memory
+w 0:no CPU knob|1:helps cold start, not CPU|3:allows longer, not faster
+e CPU-bound Lambda → more memory
+
+@T2Q47
+t s:Elastic Beanstalk|r:configuration mechanism that automatically applies settings|c:connected to your provisioned instances through SSH
+k 0:.ebextensions/
+w 1:not a config mechanism|2:no such hook|3:unnecessary
+e Auto-apply EB instance config → .ebextensions
+
+@T2Q48
+t r:test that this user cannot terminate instances|s:developer profile
+k 2:--dry-run
+w 0:really runs actions|1:not a CLI flag|3:metadata has no policies
+e Check permissions without acting → --dry-run (DryRunOperation vs UnauthorizedOperation)
+
+@T2Q49
+t r:report of the code builds|r:retrieve the CodeBuild logs for failed builds and analyze them in Athena
+k 1:S3 and CloudWatch Logs integration
+w 0:extra custom code|2:events, not logs|3:API calls, not build logs
+e CodeBuild logs for Athena → send logs to S3 (and CloudWatch)
+
+@T2Q50
+t c:permit incoming HTTP traffic from 0.0.0.0/0|c:retained any default outbound rules|s:custom Network Access Control List (NACL)|r:accept and respond to requests
+k 2:outbound rule must be added to the Network ACL / ephemeral port range
+w 0:custom NACL denies outbound by default|1:SG is stateful|3:SG is stateful
+e Custom NACL + responses fail → allow outbound ephemeral ports (1024-65535)
+
+@T2Q51
+t s:Kinesis Producer Library (KPL)|s:ProvisionedThroughputExceeded
+k 0:Increase the number of shards|2:retry with an exponential backoff
+w 1:agent doesn't add capacity|3:changes architecture|4:fan-out is read-side
+e Kinesis write throttling → add shards + backoff
+
+@T2Q52
+t s:X-Ray SDK|s:Lambda|c:no data is available
+k 2:Fix the IAM Role
+w 0:Lambda talks to X-Ray via API, not SG|1:works with versions too|3:sampling doesn't zero data
+e X-Ray empty from Lambda → execution role lacks xray:PutTraceSegments (and tracing on)
+
+@T2Q53
+t s:DynamoDB|r:backup a particular DynamoDB table data on Amazon S3|r:download the S3 backup locally|r:NOT feasible
+k 3:on-demand backup capability to write to Amazon S3
+w 0:feasible|1:feasible|2:feasible
+e On-demand backups can't be downloaded → use export to S3/Glue/EMR
+
+@T2Q54
+t r:upsert|r:retrieve an item and update some of its attributes or create the item|r:MINIMUM IAM permissions
+k 0:UpdateItem, dynamodb:GetItem
+w 1:PutItem not needed (UpdateItem creates)|2:AddItem doesn't exist|3:wrong actions
+e Upsert → UpdateItem creates if missing; + GetItem to read
+
+@T2Q55
+t s:Serverless Application Model (SAM) Template|r:mandatory
+k 1:Transform
+w 0:optional|2:optional|3:optional
+e SAM required sections → Transform + Resources
+
+@T2Q56
+t r:without using the public internet|s:DynamoDB|s:EC2 instances
+k 2:VPC endpoints
+w 0:still public internet|1:public internet|3:clunky, still not private to AWS
+e Private EC2 → DynamoDB/S3 → gateway VPC endpoint
+
+@T2Q57
+t s:access logging|c:bucket size has grown substantially|c:no new files have been added
+k 0:pointing to the same bucket
+w 1:not a thing|2:not how it works|3:encryption doesn't duplicate
+e S3 bucket grows after enabling logging → logs written to same bucket
+
+@T2Q58
+t r:dockerized|r:dynamic port mapping|r:multiple tasks from a single service on the same container instance
+k 3:Application Load Balancer + ECS
+w 0:CLB lacks dynamic ports|1:Beanstalk not needed|2:CLB lacks dynamic ports
+e Dynamic port mapping for containers → ALB + ECS
+
+@T2Q59
+t s:`Transform: 'AWS::Serverless-2016-10-31'`
+k 1:Serverless Application Model (SAM) template
+w 0:Parameters is a separate section|2:intrinsics are Fn::|3:that's AWS::Serverless::Function
+e Transform AWS::Serverless-2016-10-31 → SAM template
+
+@T2Q60
+t c:purchased one m4.xlarge Reserved Instance|c:used three m4.xlarge instances concurrently for an hour
+k 2:One instance is charged at one hour of Reserved Instance usage
+w 0:reversed|1:RI still applies to one|3:RI covers one only
+e RIs are a billing discount → covers matching count, rest On-Demand
+
+@T2Q61
+t s:Kinesis Firehose|r:NOT supported
+k 0:ElastiCache
+w 1:supported|2:supported|3:supported
+e Firehose destinations → S3, Redshift, OpenSearch, Splunk, HTTP; never ElastiCache
+
+@T2Q62
+t c:us-east-1a|c:us-east-1e|s:EBS volume
+k 3:AZ locked
+w 0:not the reason|1:encryption doesn't block|2:it's narrower: AZ
+e EBS volume → same AZ only (snapshot to move)
+
+@T2Q63
+t c:unable to connect to the Internet using the Internet Gateway|r:Which conditions should be met
+k 0:route to an Internet Gateway|4:network ACLs associated with the subnet must have rules to allow inbound and outbound
+w 1:every subnet uses a route table|2:contradictory|3:one route table per subnet
+e EC2 internet access → IGW route + NACL allow (and public IP + SG)
+
+@T2Q64
+t r:verify whether the traffic is reaching subnet B
+k 0:VPC Flow Logs
+w 1:not per-subnet traffic|2:routing logs, not traffic|3:doesn't exist
+e Is traffic reaching a subnet/ENI → VPC Flow Logs
+
+@T2Q65
+t r:maximum number of messages that can be stored in an SQS queue
+k 2:no limit
+w 0:no limit (in-flight limits differ)|1:no limit|3:no limit
+e SQS stored messages → unlimited (in-flight: 120k standard, 20k FIFO)

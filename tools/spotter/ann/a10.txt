@@ -1,0 +1,155 @@
+@T5Q1
+t c:errors due to messages not being processed|r:isolate the messages|s:SQS queue
+k 1:Dead Letter Queue
+w 0:delays retries only|2:more reprocessing|3:loses the message
+e Isolate failing messages → DLQ
+
+@T5Q2
+t r:one-stop dashboard for all the CI/CD needs|c:don't need heavy control|r:holistic view
+k 1:CodeStar
+w 0:build only|2:pipeline only|3:deploy only
+e One dashboard for whole CI/CD project → CodeStar (legacy)
+
+@T5Q3
+t c:hot partition issues|r:reduce the read traffic on your AWS DynamoDB table with minimal effort
+k 1:DAX
+w 0:needs cache code|2:can't add manually|3:change feed
+e DynamoDB read hotspots, minimal code → DAX
+
+@T5Q4
+t s:root user account|r:adhere to best practices
+k 1:one admin only after enabling Multi-factor authentication
+w 0:no root access keys|2:need it for some tasks|3:too many people
+e Root user → MFA, no access keys, rarely used
+
+@T5Q5
+t s:preferred language is added as a query string parameter|c:accessed through the configured CloudFront distribution, it defaults to a single language
+k 0:Query string forwarding and caching / language string
+w 1:it's a query string, not header|2:no caching won't forward the param|3:TTL doesn't forward params
+e CloudFront ignores ?lang= → include that query string in cache key/forwarding
+
+@T5Q6
+t s:Elastic Beanstalk|s:RDS database|r:database can be explored after the environment is destroyed
+k 1:snapshot
+w 0:doesn't protect DB|2:irrelevant|3:no such option
+e Keep EB-created RDS data → snapshot (or decouple RDS)
+
+@T5Q7
+t r:track the average response time of the application|r:send a notification to the manager if it exceeds a particular threshold|c:multiple EC2 instances
+k 1:CloudWatch agent / metric filter|3:CloudWatch alarm
+w 0:alarms, not EventBridge, watch metrics|2:Inspector is vulnerability scanning|4:SSM Agent doesn't collect app metrics
+e App metric from logs + alert → CloudWatch agent → metric filter → alarm → SNS
+
+@T5Q8
+t s:versioning is enabled|r:NOT true
+k 2:only for a specific folder
+w 0:true: null version|1:true: delete marker|3:true
+e S3 versioning → whole bucket only
+
+@T5Q9
+t c:Most of the workflow is read based|r:latest data is served to the users (no stale data)|s:ElastiCache
+k 1:Write Through
+w 0:DynamoDB only|2:stale data|3:stale until TTL
+e No stale cache → write-through
+
+@T5Q10
+t r:index your XRay traces to search and filter
+k 3:Annotations
+w 0:trace volume|1:data unit|2:not indexed
+e Search/filter X-Ray traces → annotations (metadata isn't indexed)
+
+@T5Q11
+t s:API Gateway|r:not supported
+k 1:STS
+w 0:supported|2:supported|3:supported
+e API Gateway auth → IAM SigV4, Cognito, Lambda authorizer; not STS
+
+@T5Q12
+t r:cache only the most often requested users profiles|c:stale data is less than a minute old
+k 3:Lazy Loading strategy with TTL
+w 0:caches everything|1:stale forever|2:caches everything
+e Cache only hot items + bounded staleness → lazy loading + TTL
+
+@T5Q13
+t s:SQS FIFO queues|r:duplicate messages should not be sent
+k 0:MessageDeduplicationId
+w 1:receive retries|2:queue setting, not a message parameter|3:ordering group
+e FIFO dedup per message → MessageDeduplicationId (ordering → MessageGroupId)
+
+@T5Q14
+t r:at the same time or not at all|s:DynamoDB
+k 2:Transactions
+w 0:querying|1:async|3:expiry
+e All-or-nothing in DynamoDB → Transactions
+
+@T5Q15
+t s:CodeBuild|r:build artifacts to be automatically encrypted
+k 2:KMS key
+w 0:not a feature|1:client code|3:transit only
+e CodeBuild artifact encryption → KMS key
+
+@T5Q16
+t c:becomes slow when traffic spikes|c:uses synchronous transactions|r:long term solution|c:bottlenecks in the application tier
+k 0:horizontal scaling for the web and application tiers
+w 1:DB isn't the bottleneck|2:limited scaling|3:changes sync design
+e Spikes in app tier → horizontal scaling with ASG + ALB
+
+@T5Q17
+t r:repetitive and scheduled tasks asynchronously|s:Elastic Beanstalk
+k 2:Worker environment and a `cron.yaml`
+w 0:cron.yaml schedules|1:web tier|3:web tier
+e Scheduled EB jobs → worker env + cron.yaml
+
+@T5Q18
+t s:AWS Key Management Service (AWS KMS)|c:ThrottlingException|r:MOST optimally
+k 2:backoff and retry|3:data key caching
+w 0:no S3 here|1:monitoring, no fix|4:quota first not optimal
+e KMS throttling → backoff + data key caching
+
+@T5Q19
+t s:Node.js drivers|r:bundle your Lambda function to add the dependencies
+k 3:zip them together
+w 0:single package|1:Lambda doesn't install deps|2:not how it works
+e Lambda deps → zip code + node_modules together (or a layer)
+
+@T5Q20
+t r:X-Ray traces across all your applications deployed on EC2 instances and AWS accounts|r:unified account to view all the traces
+k 2:role in the target unified account|3:IAM instance role
+w 0:long-lived keys|1:no such toggle|4:long-lived keys
+e Cross-account X-Ray → daemon uses instance role, assumes role in central account
+
+@T5Q21
+t c:6 shards to having 10 shards|s:KCL-based application
+k 3:10
+w 0:too few|1:more than shards wastes|2:old count
+e KCL max workers = number of shards
+
+@T5Q22
+t s:X-Ray SDK|r:daemon is correctly discovered on ECS
+k 0:AWS_XRAY_DAEMON_ADDRESS
+w 1:logging|2:missing context behavior|3:service name
+e Point SDK at daemon → AWS_XRAY_DAEMON_ADDRESS
+
+@T5Q23
+t r:send notifications for state changes within the pipeline|s:CodePipeline|s:Lambda function
+k 2:EventBridge rule
+w 0:not a Lambda trigger|1:no such trigger|3:alarms watch metrics
+e React to CodePipeline state changes → EventBridge rule → Lambda
+
+@T5Q24
+t c:approaching the limits of Elastic Beanstalk in terms of how many versions|r:remove older versions
+k 0:Lifecycle Policy
+w 1:built-in exists|2:not for versions|3:unrelated
+e EB version limit → application version lifecycle policy
+
+@T5Q25
+t c:not registered any targets with the target groups|s:Application Load Balancer
+k 1:503
+w 0:target timeout|2:generic|3:bad target response
+e ALB with no registered targets → 503
+
+@T5Q26
+t c:80% of the read requests are shared across all users|s:DynamoDB|s:S3|r:least development effort
+k 0:DynamoDB Accelerator (DAX) for DynamoDB and CloudFront for S3
+w 1:code changes, Memcached can't cache S3|2:Redis needs code|3:Memcached for S3 is wrong
+e Cache DynamoDB reads, no code → DAX; cache S3 → CloudFront

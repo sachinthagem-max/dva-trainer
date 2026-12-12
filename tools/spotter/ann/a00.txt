@@ -1,0 +1,155 @@
+@T1Q1
+t r:attached the IAM policy|c:unable to see AWS Billing and Cost Management|s:Billing and Cost Management
+k 0:activate IAM user access
+w 1:nothing hints at a Deny policy|2:any IAM user can be granted Billing|3:IAM users always live in the account
+e Billing policy attached but console still hidden → activate IAM user access to Billing (one-time switch)
+
+@T1Q2
+t c:build is taking too long|r:prevent a build running this long|s:CodeBuild
+k 3:CodeBuild timeouts
+w 0:network logs, don't stop builds|1:monitors, doesn't cap build time|2:unrelated compute
+e Stop a hung CodeBuild run → build timeout
+
+@T1Q3
+t r:just wants to focus on writing application code|c:without worrying about server provisioning, configuration and deployment|s:EC2 instances
+k 2:Elastic Beanstalk
+w 0:deploys code only, you still run servers|1:IaC you still write and manage|3:serverless (Lambda), not EC2
+e "Just write code" on EC2 → Elastic Beanstalk
+
+@T1Q4
+t r:improve the performance|s:unauthenticated read access|c:daily updated|s:API Gateway
+k 1:API caching
+w 0:API Gateway has no ElastiCache integration|2:private networking, not speed|3:throttling/metering, not speed
+e Read-heavy API, data changes daily → API Gateway stage caching
+
+@T1Q5
+t s:hosted by a 3rd party|s:yourapp.3rdparty.com|r:www.mydomain.com
+k 2:CNAME
+w 0:reverse DNS lookup|1:Alias only targets AWS resources|3:A needs an IP, not a hostname
+e Point a subdomain at a non-AWS hostname → CNAME (Alias is AWS-only)
+
+@T1Q6
+t s:Elastic Load Balancers|r:winning choice
+k 0:Separate public traffic from private traffic|4:highly available
+w 1:ELB is regional, not multi-Region|2:uses private IPs|3:horizontal, not vertical scaling
+e ELB benefits → HA + public/private split (regional, horizontal)
+
+@T1Q7
+t r:encrypt these objects at rest|s:SSE-S3|r:guarantee that any upload request without the mandated encryption is not processed
+k 1:AES256 / deny permission
+w 0:aws:kms = SSE-KMS, not SSE-S3|2:sse:s3 is not a valid value|3:SSE-S3 keys are AWS-managed, you send none
+e SSE-S3 enforce → header x-amz-server-side-encryption: AES256 + bucket-policy Deny
+
+@T1Q8
+t r:can only be created by the AWS Account root user
+k 2:CloudFront Key Pairs
+w 0:any IAM user with EC2 rights|1:admins can create these|3:admins can set these
+e "Only root can create" credential → CloudFront key pairs
+
+@T1Q9
+t c:default region is us-east-1|r:stop an EC2 instance in the us-east-2 region|r:MOST optimal
+k 1:--region
+w 0:not a CLI concept|2:changes the default for everything|3:IAM is global, region not tied to user
+e One-off command in another region → --region flag
+
+@T1Q10
+t s:CreateQueue
+k 1:defaults to 30 seconds|3:can't change the queue type
+w 0:standard queue DLQ must be standard|2:tags are case-sensitive|4:delay is DelaySeconds, not retention
+e SQS facts → visibility default 30s; queue type fixed at creation; DLQ type = source type
+
+@T1Q11
+t r:denies upload object permission|r:do not include the `x-amz-server-side-encryption` header|s:SSE-KMS
+k 0:s3:PutObject / StringNotEquals / aws:kms
+w 1:GetObject + AES256, wrong action and key|2:StringEquals denies the encrypted uploads|3:"false" is not a valid value
+e Deny unencrypted SSE-KMS uploads → Deny s3:PutObject when StringNotEquals aws:kms
+
+@T1Q12
+t s:SQS queues|s:`ApproximateNumberOfMessagesVisible`|c:Other ECS metrics for the API containers are well within limits|r:keeping costs low
+k 3:backlog per instance metric with target tracking
+w 0:not an AWS scaling option|1:places tasks, doesn't scale on queue depth|2:step scaling is coarser than target tracking
+e Scale consumers on SQS depth → backlog-per-instance + target tracking
+
+@T1Q13
+t s:Rolling deployment|c:terminated the instances from the failed deployment
+k 1:most recent successful deployment
+w 0:EB does replace terminated instances|2:uses latest, not oldest, good version|3:no manual choice needed
+e EB rolling failure + terminated instances → replaced with last successful version
+
+@T1Q14
+t s:AWS SAM template|r:NOT a valid serverless resource type
+k 1:AWS::Serverless::UserPool
+w 0:valid SAM type|2:valid SAM type|3:valid SAM type
+e SAM types: Function, Api, HttpApi, SimpleTable, LayerVersion, Application, StateMachine; no UserPool
+
+@T1Q15
+t c:AZ1 has two instances and AZ2 has 8 instances|s:cross-zone load balancing enabled
+k 1:10
+w 0:no split gives 15|2:ignores cross-zone|3:per-AZ math without cross-zone
+e Cross-zone ON → split evenly across all instances (100/10 = 10%)
+
+@T1Q16
+t r:queue along with all its contents has to be deleted|s:SQS
+k 1:DeleteQueue
+w 0:empties messages, keeps queue|2:not a real API|3:removes a policy statement
+e Remove queue and messages → DeleteQueue (Purge only empties)
+
+@T1Q17
+t s:CloudFormation YAML template|r:invalid section
+k 1:Dependencies
+w 0:valid section|2:valid section|3:valid section
+e CFN sections: Format, Description, Metadata, Parameters, Rules, Mappings, Conditions, Transform, Resources, Outputs; no Dependencies
+
+@T1Q18
+t r:pre-built serverless applications|r:easiest solution
+k 2:Serverless Application Repository
+w 0:GraphQL API service|1:curated IT products, not prebuilt serverless apps|3:broader third-party software store
+e Pre-built serverless apps → SAR
+
+@T1Q19
+t s:CodeCommit|r:NOT supported by IAM for CodeCommit
+k 3:IAM username and password
+w 0:supported (SSH)|1:supported (credential helper)|2:supported (HTTPS Git creds)
+e CodeCommit auth → Git creds, SSH keys, access keys; never console username/password
+
+@T1Q20
+t r:single-tenant hardware|r:MOST cost-effective
+k 1:Dedicated Instances
+w 0:also single-tenant but pricier|2:shared tenancy|3:shared tenancy
+e Single tenant, cheapest → Dedicated Instances (Hosts only if you need socket/license control)
+
+@T1Q21
+t s:`!FindInMap`|s:map of all the possible values for the base AMI
+k 0:MapName, TopLevelKey, SecondLevelKey
+w 1:needs two keys|2:only two levels exist|3:needs keys
+e FindInMap → [Map, TopKey, SecondKey], always 3 args
+
+@T1Q22
+t s:RDS for PostgreSQL|c:read-heavy workloads|r:least current as well as future development effort
+k 3:read replicas
+w 0:caching code to write and maintain|1:same: cache logic in app|2:Multi-AZ standby can't serve reads
+e Read-heavy RDS, minimum code → read replicas (cache = more code)
+
+@T1Q23
+t s:API Gateway|r:3rd party authorization mechanism
+k 2:Lambda Authorizer
+w 0:AWS IAM only, not third-party|1:Cognito, not third-party|3:not a real feature
+e Third-party / custom auth on API Gateway → Lambda authorizer
+
+@T1Q24
+t s:unique identifier|c:retry requests|r:address duplicate requests without inconsistencies or data loss
+k 3:DynamoDB table / check the table for the identifier before processing
+w 0:error on duplicate breaks retries|1:Memcached isn't durable|2:RDS adds connection and scaling pain
+e Idempotent retries → store request ID in DynamoDB, check before processing
+
+@T1Q25
+t s:ECS Fargate|r:persistent cross-AZ shared access
+k 1:Amazon EFS
+w 0:host-local|2:not a Fargate volume type|3:host-local, not shared
+e Shared, persistent, multi-AZ container storage → EFS
+
+@T1Q26
+t r:model the cloud infrastructure using any of these programming languages|s:Python, .NET and Javascript
+k 2:Cloud Development Kit
+w 0:YAML/JSON templates only|1:deployment, not IaC|3:YAML templates
+e IaC in a real programming language → CDK

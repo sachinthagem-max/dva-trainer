@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DVA-C03 keyword spotter</title>
+<meta name="claude:search" content="Keyword spotter for the AWS Certified Developer Associate (DVA-C03) exam: all 390 practice questions with the trigger words in each question highlighted by type (requirement, constraint, service hint), the matching phrase underlined in the correct answer, a one-line reason each wrong option loses, and an eye rule per question. Spot mode hides the highlights so you find the triggers yourself first. Filters by domain and test, and a pattern index of recurring trigger phrases with their usual answers.">
+<meta name="dva-page" content="spotter" data-keys="dva-spotter-v1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="site.js"></script>
+<style>
+/* VOICE: a reading coach: quiet page, loud highlighter.
+   IDEA: a marked-up exam script: the examiner's highlighter on the stem, underlines on the winning answer, margin notes on the losers.
+   COLOUR: indigo = requirement, amber = constraint, teal = service hint; green right, red wrong. Same paper/ink/indigo as the hub. */
+:root{color-scheme:light dark;--paper:light-dark(#ffffff,#10121c);--ink:light-dark(#0d0f1a,#e9eaf2);--muted:light-dark(#5a5e72,#a3a7bb);--line:light-dark(#e1e2ea,#2b2e3e);--soft:light-dark(#f5f5fa,#171a27);--indigo:#3a1fd1;--indigo-ink:light-dark(#3a1fd1,#b3a8ff);--indigo-bg:light-dark(#ebe7ff,#251d5c);--red:light-dark(#e0261b,#ff6e64);--red-bg:light-dark(#fdeceb,#3a1614);--ok:light-dark(#11743a,#5cd18a);--ok-bg:light-dark(#e8f6ee,#123222);--amber:light-dark(#9a5a00,#ffbe55);
+--tr:light-dark(#dcd5ff,#3b2f8f);--tr-l:light-dark(#3a1fd1,#b3a8ff);--tc:light-dark(#ffe7a8,#5a4210);--tc-l:light-dark(#b06a00,#ffbe55);--ts:light-dark(#c8f0ea,#11433d);--ts-l:light-dark(#0f766e,#5fd6c6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Space Grotesk",Inter,system-ui,sans-serif;text-wrap:balance;margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--indigo-ink);outline-offset:2px}
+code{font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--soft);border-radius:4px;padding:0 3px}
+.band{background:var(--indigo);color:#fff;padding:24px max(4vw,16px) 22px}
+.band h1{font-size:clamp(30px,4.4vw,44px);line-height:1.05}
+.band p{margin:6px 0 0;opacity:.92;max-width:78ch}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--paper);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.chip{min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--soft);font-size:14px;font-weight:500;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.muted{color:var(--muted)}.small{font-size:14px}
+.tabs{display:flex;gap:6px;padding-top:18px;border-bottom:2px solid var(--ink)}
+.tab{border:0;background:none;padding:10px 14px;font:600 16px "Space Grotesk",Inter,sans-serif;cursor:pointer;border-radius:10px 10px 0 0;color:var(--muted)}
+.tab[aria-selected=true]{background:var(--ink);color:var(--paper)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:14px 0 4px}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.grp>b{font-size:12px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-right:2px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--paper);min-height:40px;padding:0 14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+input[type=search]{min-height:40px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--paper);width:220px}
+.pchip{display:inline-flex;align-items:center;gap:6px;background:var(--indigo-bg);color:var(--indigo-ink);border-radius:999px;padding:4px 6px 4px 12px;font-size:14px;font-weight:600}
+.pchip button{border:0;background:none;cursor:pointer;min-height:32px;min-width:32px;border-radius:50%;color:inherit}
+.stats{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--muted);padding:6px 0 0}
+.stats b{color:var(--ink);font:700 18px "Space Grotesk",sans-serif;margin-right:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:28px;height:14px;border-radius:3px}
+.legend .lr{background:var(--tr);box-shadow:inset 0 -2px var(--tr-l)}.legend .lc{background:var(--tc);box-shadow:inset 0 -2px var(--tc-l)}.legend .ls{background:var(--ts);box-shadow:inset 0 -2px var(--ts-l)}
+/* practice layout */
+.prac{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;padding:14px 0 40px;align-items:start}
+.qcard{border:1.5px solid var(--line);border-radius:14px;padding:20px}
+.qhead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.qhead .id{font:700 20px "Space Grotesk",sans-serif}
+.tag{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--soft);border:1px solid var(--line)}
+.stem{font-size:17px;line-height:1.7;white-space:pre-wrap;margin:0 0 14px;overflow-wrap:anywhere}
+.stem .w{border-radius:3px}
+.spot .stem .w{cursor:pointer}
+.spot .stem .w:hover{background:var(--soft)}
+.stem .pk{outline:2px dashed var(--ink);outline-offset:1px}
+.stem .tr{background:var(--tr);box-shadow:inset 0 -2px var(--tr-l)}
+.stem .tc{background:var(--tc);box-shadow:inset 0 -2px var(--tc-l)}
+.stem .ts{background:var(--ts);box-shadow:inset 0 -2px var(--ts-l)}
+.stem .pk.tr,.stem .pk.tc,.stem .pk.ts{outline:2px solid var(--ok)}
+.stem .pk.miss{outline:2px dashed var(--red)}
+.qhint{font-size:14px;color:var(--muted);margin:-4px 0 12px}
+.opts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.opt{width:100%;text-align:left;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);padding:12px 14px 12px 44px;position:relative;line-height:1.5;display:block}
+button.opt{cursor:pointer}
+.opt .n{position:absolute;left:12px;top:12px;width:22px;height:22px;border-radius:6px;border:1.5px solid var(--muted);font:600 12px/19px Inter,sans-serif;text-align:center;color:var(--muted)}
+.opt[aria-pressed=true]{border-color:var(--indigo);background:var(--indigo-bg)}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.opt.right .n{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--red);background:var(--red-bg)}
+.opt.lose{opacity:.9}
+.opt .u{text-decoration:underline;text-decoration-color:var(--ok);text-decoration-thickness:3px;text-underline-offset:3px;font-weight:600}
+.opt .why{display:block;margin-top:6px;font-size:13px;font-weight:600;color:var(--red)}
+.opt .why::before{content:"✕ ";}
+.opt.right .why{color:var(--ok)}.opt.right .why::before{content:"✓ "}
+.opt pre{margin:0;white-space:pre-wrap;font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.eye{margin-top:14px;border-left:5px solid var(--indigo);background:var(--indigo-bg);border-radius:0 10px 10px 0;padding:10px 14px;font-weight:600}
+.eye small{display:block;font-size:12px;font-weight:500;color:var(--indigo-ink);text-transform:uppercase;letter-spacing:.05em}
+.trig{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.trig span{font-size:13px;border-radius:6px;padding:2px 8px}
+.trig .tr{background:var(--tr)}.trig .tc{background:var(--tc)}.trig .ts{background:var(--ts)}
+.score{margin-top:12px;font-size:14px;font-weight:600}
+.score .g{color:var(--ok)}.score .r{color:var(--red)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.ctl .sp{flex:1}
+kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--soft)}
+.side{position:sticky;top:10px;border:1.5px solid var(--line);border-radius:14px;padding:14px;max-height:calc(100vh - 20px);overflow:auto}
+.side h3{font-size:16px;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px;margin-top:8px}
+.grid button{min-height:34px;border:1px solid var(--line);border-radius:6px;background:var(--paper);font-size:12px;cursor:pointer;padding:0}
+.grid button.ok{background:var(--ok-bg);border-color:var(--ok)}
+.grid button.no{background:var(--red-bg);border-color:var(--red)}
+.grid button.seen{background:var(--soft);border-color:var(--muted)}
+.grid button[aria-current=true]{outline:3px solid var(--indigo-ink);outline-offset:1px}
+.empty{padding:40px 0;color:var(--muted)}
+/* patterns */
+.pats{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;padding:16px 0 40px}
+.pat{border:1.5px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.pat h3{font-size:18px;display:flex;gap:8px;align-items:baseline;justify-content:space-between}
+.pat h3 span{font:700 22px "Space Grotesk",sans-serif;color:var(--indigo-ink)}
+.pat .meter{height:6px;background:var(--soft);border-radius:999px;overflow:hidden}.pat .meter i{display:block;height:100%;background:var(--indigo-ink)}
+.pat .kind{font-size:12px;font-weight:600;align-self:flex-start;border-radius:999px;padding:2px 10px}
+.kind.r{background:var(--tr)}.kind.c{background:var(--tc)}.kind.s{background:var(--ts)}
+.pat .tip{margin:0;font-size:15px}
+.pat .top{display:flex;flex-wrap:wrap;gap:6px}
+.pat .top span{font-size:13px;background:var(--ok-bg);color:var(--ok);border-radius:6px;padding:2px 8px;font-weight:600}
+.pat details summary{cursor:pointer;font-size:14px;font-weight:600;min-height:32px;display:flex;align-items:center}
+.pat ul{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:4px;max-height:280px;overflow:auto}
+.pat li button{border:0;background:none;text-align:left;padding:4px 0;cursor:pointer;font-size:14px;line-height:1.4;width:100%}
+.pat li button b{font-family:"Space Grotesk",sans-serif;margin-right:6px}
+.pat li button:hover{color:var(--indigo-ink)}
+.pat .go{align-self:flex-start}
+.ph{grid-column:1/-1;font-size:22px;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-top:10px}
+.loading{padding:40px 0;color:var(--muted)}
+footer{max-width:1240px;margin:0 auto;padding:10px max(4vw,16px) 40px;font-size:14px;color:var(--muted)}
+@media(max-width:900px){.prac{grid-template-columns:1fr}.side{position:static;max-height:none}}
+@media(max-width:640px){.qcard{padding:14px}.stem{font-size:16px}input[type=search]{width:100%}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap" style="padding:0">
+<h1>Keyword spotter</h1>
+<p>All 390 practice questions, marked up like an examiner would: the words in the question that give the answer away, the matching phrase in the right option, and why each wrong option loses. Use Spot mode to find the triggers yourself before the highlighter comes out.</p>
+</div></header>
+<main class="wrap" id="app">
+ <div class="tabs" role="tablist">
+  <button class="tab" role="tab" id="tabP" aria-selected="true" aria-controls="viewP">Practice</button>
+  <button class="tab" role="tab" id="tabI" aria-selected="false" aria-controls="viewI">Pattern index</button>
+ </div>
+ <section id="viewP" role="tabpanel" aria-labelledby="tabP">
+  <div class="bar">
+   <div class="seg" role="group" aria-label="Mode"><button id="mSpot" aria-pressed="true" title="Hide highlights until you reveal (M)">Spot</button><button id="mStudy" aria-pressed="false" title="Show every highlight (M)">Study</button></div>
+   <div class="grp" id="fDom"><b>Domain</b></div>
+   <div class="grp" id="fTest"><b>Test</b></div>
+  </div>
+  <div class="bar">
+   <div class="grp" id="fStat"><b>Show</b></div>
+   <input type="search" id="q" placeholder="Search questions or rules" aria-label="Search questions or rules">
+   <button class="chip" id="shuf" aria-pressed="false">Shuffle</button>
+   <span id="pf"></span>
+  </div>
+  <div class="bar" style="justify-content:space-between">
+   <div class="legend"><span><i class="lr"></i>Requirement</span><span><i class="lc"></i>Constraint</span><span><i class="ls"></i>Service hint</span><span class="muted">Underlined = the phrase in the right answer that matches</span></div>
+   <div class="stats" id="stats"></div>
+  </div>
+  <div class="prac">
+   <div id="card"><div class="loading">Loading questions…</div></div>
+   <aside class="side" aria-label="Question navigator"><h3 id="navT">Questions</h3><div class="muted small">Green right, red missed, grey seen</div><div class="grid" id="grid"></div></aside>
+  </div>
+ </section>
+ <section id="viewI" role="tabpanel" aria-labelledby="tabI" hidden>
+  <p class="muted" style="margin:16px 0 0;max-width:80ch">The trigger phrases that keep coming back across all 390 questions, grouped and sorted by how often they appear. Each card gives the usual winning move and the answers that most often go with it. Open a card to drill just those questions.</p>
+  <div class="pats" id="pats"></div>
+ </section>
+</main>
+<footer><p>Annotations are hand-written for each of the 390 questions in your six DVA-C03 practice tests. Spot mode scores you on how many trigger phrases you tapped (any word of a phrase counts) and whether you picked the right answer. Keys: <kbd>←</kbd> <kbd>→</kbd> move, <kbd>Space</kbd> reveal, <kbd>1</kbd>–<kbd>6</kbd> pick an option, <kbd>M</kbd> switch mode.</p></footer>
+<script>
+const DATA=/*DATA*/null;
+DVA.boot(function(){
+const $=id=>document.getElementById(id);
+const KEY="dva-spotter-v1",PKEY="dva-spotter-ui";
+const DN={DEV:"Development",SEC:"Security",DEP:"Deployment",TRO:"Troubleshooting"};
+const KN={r:"Requirement",c:"Constraint",s:"Service hint"};
+let Q=[],QI={},ST=load(),UI=Object.assign({mode:"spot",dom:"",test:"",stat:"all",q:"",shuf:false,pat:-1,cur:""},loadUI());
+let list=[],picks=new Set(),chosen=new Set(),revealed=false;
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.cards)return o}catch(e){}return{v:1,cards:{},days:{}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
+function loadUI(){try{return JSON.parse(localStorage.getItem(PKEY))||{}}catch(e){return{}}}
+function saveUI(){try{localStorage.setItem(PKEY,JSON.stringify(UI))}catch(e){}}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function rxFor(ph){return new RegExp(ph.trim().replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/\s+/g,"\\s+"),"gi")}
+function ranges(text,phs){ // [{s,e,c}] non-overlapping
+ const out=[];phs.forEach(([ph,c])=>{const r=rxFor(ph);let m;while((m=r.exec(text))){out.push({s:m.index,e:m.index+m[0].length,c:c,ph:ph});if(!m[0].length)r.lastIndex++}});
+ out.sort((a,b)=>a.s-b.s||b.e-a.e);const keep=[];let end=-1;out.forEach(x=>{if(x.s>=end){keep.push(x);end=x.e}});return keep;
+}
+function hlRanges(text,rs,cls){ // wrap ranges, escape rest
+ let h="",p=0;rs.forEach(r=>{h+=esc(text.slice(p,r.s))+'<span class="'+(cls||r.c)+'">'+esc(text.slice(r.s,r.e))+"</span>";p=r.e});return h+esc(text.slice(p));
+}
+function fence(h){return h.replace(/```/g,"").replace(/`([^`<>]{1,80})`/g,"<code>$1</code>")}
+function stemHTML(q,a,showT){
+ const text=q.s,rs=ranges(text,a.t);let h="";const re=/\s+|\S+/g;let m;
+ while((m=re.exec(text))){const s=m.index,e=s+m[0].length,ws=/^\s/.test(m[0]);
+  let c="";for(const r of rs){if(ws?(s>=r.s&&e<=r.e):(s<r.e&&e>r.s)){c=r.c;break}}
+  if(ws){h+=c&&showT?'<span class="t'+c+'">'+m[0]+"</span>":m[0];continue}
+  const raw=m[0].replace(/```/g,"");if(!raw){continue}
+  let cl="w";if(showT&&c)cl+=" t"+c;if(picks.has(s)){cl+=" pk";if(showT&&!c)cl+=" miss"}
+  h+='<span class="'+cl+'" data-s="'+s+'" data-e="'+e+'">'+esc(raw).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/`/g,"")+"</span>";
+ }
+ return h;
+}
+function optText(o){
+ let t=o.trim(),code=false;
+ if(t.startsWith("```")){code=true;t=t.replace(/^```\w*\s*/,"").replace(/\s*```$/,"");try{t=JSON.stringify(JSON.parse(t),null,2)}catch(e){t=t.replace(/\s{3,}/g,"\n  ")}}
+ return{t,code};
+}
+function optHTML(q,a,i,show){
+ const {t,code}=optText(q.o[i]);const right=q.a.includes(i);
+ let body=show&&right?hlRanges(t,ranges(t,(a.k[i]||[]).map(p=>[p,"u"])),"u"):esc(t);
+ body=code?"<pre>"+body+"</pre>":fence(body);
+ let why="";if(show){why=right?'<span class="why">Matches the triggers</span>':'<span class="why">'+esc(a.w[i]||"")+"</span>"}
+ return'<span class="n">'+(i+1)+"</span>"+body+why;
+}
+function stat(id){const c=ST.cards[id];if(!c)return"new";return c.ok?"ok":"no"}
+function filtered(){
+ const s=UI.q.trim().toLowerCase();let ids;
+ if(UI.pat>=0&&DATA.pats[UI.pat])ids=DATA.pats[UI.pat].ids.slice();else ids=Q.map(q=>q.id);
+ ids=ids.filter(id=>{const q=QI[id];if(!q)return false;if(UI.dom&&q.d!==UI.dom)return false;if(UI.test&&!id.startsWith("T"+UI.test+"Q"))return false;
+  const st=stat(id);if(UI.stat==="new"&&st!=="new")return false;if(UI.stat==="missed"&&st!=="no")return false;if(UI.stat==="right"&&st!=="ok")return false;
+  if(s){const a=DATA.ann[id];const hay=(q.s+" "+q.o.join(" ")+" "+a.e+" "+a.t.map(x=>x[0]).join(" ")).toLowerCase();if(!hay.includes(s))return false}
+  return true});
+ if(UI.shuf){let seed=(UI.seed||1)>>>0;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};for(let i=ids.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}}
+ return ids;
+}
+function chips(el,items,key){el.querySelectorAll("button").forEach(b=>b.remove());items.forEach(([v,l])=>{const b=document.createElement("button");b.className="chip";b.textContent=l;b.setAttribute("aria-pressed",String(UI[key]===v));b.onclick=()=>{UI[key]=v;UI.cur="";refresh()};el.appendChild(b)})}
+function renderFilters(){
+ chips($("fDom"),[["","All"],["DEV","Development"],["SEC","Security"],["DEP","Deployment"],["TRO","Troubleshooting"]],"dom");
+ chips($("fTest"),[["","All"],["1","1"],["2","2"],["3","3"],["4","4"],["5","5"],["6","6"]],"test");
+ chips($("fStat"),[["all","All"],["new","Not tried"],["missed","Missed"],["right","Got right"]],"stat");
+ $("mSpot").setAttribute("aria-pressed",String(UI.mode==="spot"));$("mStudy").setAttribute("aria-pressed",String(UI.mode==="study"));
+ $("shuf").setAttribute("aria-pressed",String(UI.shuf));
+ $("pf").innerHTML=UI.pat>=0&&DATA.pats[UI.pat]?'<span class="pchip">Pattern: '+esc(DATA.pats[UI.pat].n)+'<button aria-label="Clear pattern filter" id="pfx">✕</button></span>':"";
+ if($("pfx"))$("pfx").onclick=()=>{UI.pat=-1;UI.cur="";refresh()};
+}
+function renderStats(){
+ const cs=Object.values(ST.cards);const n=cs.length,ok=cs.filter(c=>c.ok).length;let h=0,of=0;cs.forEach(c=>{h+=c.h||0;of+=c.of||0});
+ $("stats").innerHTML="<span><b>"+n+"</b>of 390 spotted</span><span><b>"+(n?Math.round(100*ok/n):0)+"%</b>answers right</span><span><b>"+(of?Math.round(100*h/of):0)+"%</b>triggers found</span>";
+}
+function renderGrid(){
+ $("navT").textContent=list.length+" question"+(list.length===1?"":"s");
+ $("grid").innerHTML=list.map(id=>{const st=stat(id),c=ST.cards[id];const cl=st==="ok"?"ok":st==="no"?"no":"";return'<button data-id="'+id+'" class="'+cl+'" aria-current="'+(id===UI.cur)+'" title="'+id+'">'+id.replace(/^T(\d)Q/,"$1·")+"</button>"}).join("");
+}
+function renderCard(){
+ const el=$("card");
+ if(!list.length){el.innerHTML='<div class="empty">No questions match these filters.</div>';return}
+ if(!list.includes(UI.cur))UI.cur=list[0];
+ const id=UI.cur,q=QI[id],a=DATA.ann[id],pos=list.indexOf(id);
+ const study=UI.mode==="study",show=study||revealed;const multi=q.a.length>1;
+ el.className=study?"":"spot";
+ let h='<article class="qcard"><div class="qhead"><div><span class="id">'+id.replace(/^T(\d)Q(\d+)$/,"Test $1 · Q$2")+'</span> <span class="tag">'+DN[q.d]+"</span>"+(multi?' <span class="tag">Select '+q.a.length+"</span>":"")+'</div><span class="muted small">'+(pos+1)+" of "+list.length+"</span></div>";
+ if(!study&&!revealed)h+='<p class="qhint">Tap the words that point to the answer, pick '+(multi?q.a.length+" options":"an option")+", then reveal.</p>";
+ h+='<p class="stem" id="stem">'+stemHTML(q,a,show)+"</p>";
+ h+='<ol class="opts">'+q.o.map((o,i)=>{const right=q.a.includes(i);let cl="opt";if(show){cl+=right?" right":(chosen.has(i)?" wrong":" lose")}
+  return"<li>"+(show?'<div class="'+cl+'">':'<button class="'+cl+'" data-i="'+i+'" aria-pressed="'+chosen.has(i)+'">')+optHTML(q,a,i,show)+(show?"</div>":"</button>")+"</li>"}).join("")+"</ol>";
+ if(show){
+  h+='<div class="trig">'+a.t.map(([p,c])=>'<span class="t'+c+'" title="'+KN[c]+'">'+esc(p)+"</span>").join("")+"</div>";
+  h+='<div class="eye"><small>Eye rule</small>'+esc(a.e)+"</div>";
+  if(revealed&&!study){const c=ST.cards[id];if(c)h+='<div class="score">Triggers found: <span class="'+(c.h===c.of?"g":c.h?"":"r")+'">'+c.h+" of "+c.of+'</span> · Answer: <span class="'+(c.ok?"g":"r")+'">'+(c.ok?"right":"missed")+"</span></div>"}
+ }
+ h+='<div class="ctl"><button class="btn" id="prev"'+(pos<=0?" disabled":"")+'>← Prev</button>'+(!study&&!revealed?'<button class="btn pri" id="rev">Reveal</button>':"")+(!study&&revealed?'<button class="btn" id="again">Try again</button>':"")+'<span class="sp"></span><button class="btn'+(study||revealed?" pri":"")+'" id="next"'+(pos>=list.length-1?" disabled":"")+">Next →</button></div></article>";
+ el.innerHTML=h;
+ $("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);
+ if($("rev"))$("rev").onclick=reveal;if($("again"))$("again").onclick=()=>{revealed=false;picks.clear();chosen.clear();renderCard()};
+ if(!show){
+  $("stem").onclick=e=>{const w=e.target.closest(".w");if(!w)return;const s=+w.dataset.s;picks.has(s)?picks.delete(s):picks.add(s);w.classList.toggle("pk")};
+  el.querySelectorAll("button.opt").forEach(b=>b.onclick=()=>pickOpt(+b.dataset.i));
+ }
+ saveUI();
+}
+function pickOpt(i){const q=QI[UI.cur];if(revealed||UI.mode==="study")return;if(chosen.has(i))chosen.delete(i);else{if(q.a.length===1)chosen.clear();chosen.add(i)}
+ document.querySelectorAll("#card button.opt").forEach(b=>b.setAttribute("aria-pressed",String(chosen.has(+b.dataset.i))))}
+function reveal(){
+ const id=UI.cur,q=QI[id],a=DATA.ann[id];const rs=ranges(q.s,a.t);
+ const words=[...document.querySelectorAll("#stem .w.pk")].map(w=>[+w.dataset.s,+w.dataset.e]);
+ const hit=rs.filter(r=>words.some(([s,e])=>s<r.e&&e>r.s)).length;
+ const ok=chosen.size===q.a.length&&q.a.every(i=>chosen.has(i));
+ const c=ST.cards[id]||{n:0};c.n++;c.ok=ok?1:0;c.h=hit;c.of=rs.length;c.t=Date.now();ST.cards[id]=c;
+ const d=DVA.dayKey();ST.days[d]=(ST.days[d]||0)+1;save();
+ revealed=true;renderCard();renderGrid();renderStats();
+}
+function go(dx){const i=list.indexOf(UI.cur)+dx;if(i<0||i>=list.length)return;UI.cur=list[i];revealed=false;picks.clear();chosen.clear();renderCard();renderGrid();window.scrollTo({top:document.querySelector(".tabs").offsetTop-4,behavior:"smooth"})}
+function refresh(){list=filtered();revealed=false;picks.clear();chosen.clear();renderFilters();renderStats();renderCard();renderGrid();saveUI()}
+function renderPats(){
+ const max=Math.max(...DATA.pats.map(p=>p.ids.length));
+ let lastS=null;$("pats").innerHTML=DATA.pats.map((p,pi)=>{const s=p.k==="s";const hd=s!==lastS?'<h2 class="ph">'+(s?"Service hints: when the question names the service":"Requirement and constraint phrases")+"</h2>":"";lastS=s;return hd+'<article class="pat"><span class="kind '+p.k+'">'+KN[p.k]+'</span><h3>'+esc(p.n)+"<span>"+p.ids.length+'</span></h3><div class="meter"><i style="width:'+(100*p.ids.length/max)+'%"></i></div><p class="tip">'+esc(p.tip)+'</p>'+
+  (p.top.length?'<div class="top" aria-label="Most common right answers">'+p.top.filter(t=>t[1]>1).map(t=>"<span>"+esc(t[0])+" ×"+t[1]+"</span>").join("")+"</div>":"")+
+  '<details><summary>Eye rules for these '+p.ids.length+' questions</summary><ul>'+p.ids.map(id=>'<li><button data-open="'+id+'" data-p="'+pi+'"><b>'+id+"</b>"+esc(DATA.ann[id].e)+"</button></li>").join("")+'</ul></details><button class="btn go" data-drill="'+pi+'">Drill these '+p.ids.length+"</button></article>"}).join("");
+}
+function tab(which){const p=which==="P";$("tabP").setAttribute("aria-selected",String(p));$("tabI").setAttribute("aria-selected",String(!p));$("viewP").hidden=!p;$("viewI").hidden=p}
+$("tabP").onclick=()=>tab("P");$("tabI").onclick=()=>tab("I");
+$("pats").onclick=e=>{const o=e.target.closest("[data-open]"),d=e.target.closest("[data-drill]");
+ if(d){UI.pat=+d.dataset.drill;UI.dom="";UI.test="";UI.stat="all";UI.q="";$("q").value="";UI.cur="";tab("P");refresh()}
+ else if(o){UI.pat=+o.dataset.p;UI.dom="";UI.test="";UI.stat="all";UI.q="";$("q").value="";UI.cur=o.dataset.open;tab("P");refresh()}};
+$("mSpot").onclick=()=>{UI.mode="spot";refresh()};$("mStudy").onclick=()=>{UI.mode="study";refresh()};
+$("shuf").onclick=()=>{UI.shuf=!UI.shuf;UI.seed=Date.now()%100000+1;UI.cur="";refresh()};
+let qt;$("q").oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{UI.q=e.target.value;UI.cur="";refresh()},200)};
+$("grid").onclick=e=>{const b=e.target.closest("button[data-id]");if(!b)return;UI.cur=b.dataset.id;revealed=false;picks.clear();chosen.clear();renderCard();renderGrid()};
+document.addEventListener("keydown",e=>{if(e.target.matches("input,textarea")||e.metaKey||e.ctrlKey||e.altKey||$("viewP").hidden)return;
+ if(e.key==="ArrowRight"){go(1)}else if(e.key==="ArrowLeft"){go(-1)}else if((e.key===" "||e.key==="Enter")&&!e.target.matches("button")){if(UI.mode==="spot"&&!revealed){e.preventDefault();reveal()}}
+ else if(/^[1-6]$/.test(e.key)){const q=QI[UI.cur];if(q&&+e.key<=q.o.length)pickOpt(+e.key-1)}else if(e.key==="m"||e.key==="M"){UI.mode=UI.mode==="spot"?"study":"spot";refresh()}});
+window.addEventListener("dva-change",()=>{const n=load();if(JSON.stringify(n)!==JSON.stringify(ST)){ST=n;renderStats();renderGrid()}});
+$("q").value=UI.q||"";
+fetch("questions.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(data=>{
+ Q=data.filter(q=>DATA.ann[q.id]);QI=Object.fromEntries(Q.map(q=>[q.id,q]));renderPats();refresh();
+}).catch(err=>{$("card").innerHTML='<div class="empty">Could not load questions.json ('+esc(String(err.message||err))+").</div>"});
+});
+</script>
+</body>
+</html>

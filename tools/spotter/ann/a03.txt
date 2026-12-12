@@ -1,0 +1,155 @@
+@T2Q14
+t s:serverless application|r:deploy incremental changes for testing|c:without deploying the entire application|r:minimizing deployment time
+k 1:`sam sync`
+w 0:diff only shows changes|2:full CloudFormation deploy|3:full deploy each time
+e Fast incremental serverless dev deploys → sam sync (--watch)
+
+@T2Q15
+t r:automate its order fulfillment and inventory tracking workflow|r:tracked, managed and updated automatically
+k 1:Step Functions
+w 0:routes events, no workflow state|2:passes messages, no orchestration|3:fan-out, no state tracking
+e Multi-step workflow with tracked state → Step Functions
+
+@T2Q16
+t r:records for both users are either written successfully|r:status quo is maintained
+k 2:RDS MySQL in a single transaction block|3:DynamoDB transactional read and write APIs
+w 0:consistency ≠ atomicity|1:warehouse, not OLTP|4:Athena is query-only
+e All-or-nothing across items → DynamoDB TransactWriteItems or SQL transaction
+
+@T2Q17
+t r:trusted third-party authenticated users|r:create and update records in specific DynamoDB tables
+k 0:Cognito Identity pools
+w 1:IAM user per outsider doesn't scale|2:user pools give JWTs, not AWS creds|3:groups have no credentials
+e External identities need AWS credentials → Cognito identity pool
+
+@T2Q18
+t r:re-use their SSH key pairs|r:across AWS Regions|c:misplacing a couple of private keys
+k 3:Generate a public SSH key from a private SSH key / import the key into each
+w 0:Trusted Advisor stores nothing|1:it is possible via import|2:not how EC2 key pairs work
+e Same key pair in many Regions → derive public key, import per Region
+
+@T2Q19
+t s:container images|s:Amazon Elastic Container Registry (ECR)|s:Lambda
+k 2:does not support Lambda functions that use multi-architecture|3:must implement the Lambda Runtime API
+w 0:limit is 10 GB|1:Linux only|4:test locally with the Runtime Interface Emulator
+e Lambda container images → Linux, ≤10 GB, implement Runtime API, single arch
+
+@T2Q20
+t r:automate software package deployment|r:Amazon EC2 instances and virtual servers running on-premises
+k 3:CodeDeploy
+w 0:orchestrates, delegates deploy|1:AWS only|2:builds only
+e Deploy to EC2 + on-prem → CodeDeploy
+
+@T2Q21
+t c:Stack-A will provision a VPC|c:referenced in Stack-B and Stack-C|r:in which order
+k 3:Stack B, then Stack C, then Stack A
+w 0:A still referenced by B|1:A first fails (exports in use)|2:A first fails
+e Delete stacks → consumers first, exporter last
+
+@T2Q22
+t r:simplify the user sign up process|r:fully managed scalable solution for user management|r:LEAST amount of development effort
+k 0:Cognito User pools
+w 1:identity pools don't do sign-up|2:custom build = effort|3:custom build = effort
+e Managed sign-up/sign-in → Cognito user pools
+
+@T2Q23
+t s:policy snippet|s:kms:GenerateDataKeyWithoutPlaintext|s:kms:ViaService
+k 2:first statement provides a specified IAM principal / generate a data key and decrypt
+w 0:principal is a role, not SG|1:misreads the statement|3:no security group in KMS policies
+e KMS key policy → Principal is an IAM role; statement 1 = data keys; statement 2 = grants via EC2
+
+@T2Q24
+t c:maximum capacity of 3|c:current capacity of 2|s:adds 3 instances
+k 2:adds only 1 instance
+w 0:it adds up to max|1:can't exceed max|3:never exceeds max
+e Scaling past max → capped at max
+
+@T2Q25
+t c:changes made to the APIs are not reflected|s:API Gateway
+k 1:Redeploy the API
+w 0:auth isn't the issue|2:auth isn't the issue|3:doesn't publish changes
+e API Gateway edits not live → redeploy to a stage
+
+@T2Q26
+t s:Provisioned IOPS SSD (io1)|r:INVALID configuration
+k 3:15000 IOPS
+w 0:25:1, valid|1:10:1, valid|2:50:1, valid
+e io1 → max 50 IOPS per GiB (200 GiB → 10,000)
+
+@T2Q27
+t s:Application Load Balancer|c:One of the 10 EC2 instances has been reported as unhealthy
+k 0:terminate the EC2 Instance
+w 1:that's only for standby/detach|2:ASG doesn't fix apps|3:ASG doesn't reformat
+e Unhealthy ASG instance → terminate + replace
+
+@T2Q28
+t c:messages are not processed and they end up in errors|r:isolated for further processing and troubleshooting|s:SQS
+k 3:Dead-Letter Queue
+w 0:causes more reprocessing|1:loses the message|2:only delays retries
+e Isolate failed messages → DLQ
+
+@T2Q29
+t r:securely store and retrieve various types of variables|r:across different environments|r:minimal modifications|s:Amazon Elastic Container Service
+k 2:Systems Manager Parameter Store / hierarchical unique paths
+w 0:files in app = insecure, clunky|1:KMS stores keys, not values|3:plaintext in task definitions
+e Config + secrets per environment → Parameter Store with /env/app/ paths
+
+@T2Q30
+t r:make his publicly accessible S3 buckets private|r:time-bound constraint
+k 0:pre-signed URLs
+w 1:blocks, doesn't grant timed access|2:pre-signed URLs do this|3:Route 53, not S3
+e Temporary access to private S3 objects → pre-signed URL
+
+@T2Q31
+t s:signed URLs|s:CloudFront|r:defining the signers
+k 1:up to two active CloudFront key pairs|4:public key is with CloudFront
+w 0:key pairs need the console, not APIs|2:only root creates key pairs|3:IAM can't restrict root
+e CloudFront signers → key groups (preferred) or root key pairs (max 2); CloudFront holds public key
+
+@T2Q32
+t s:SES|c:`Throttling – Maximum sending rate exceeded`|c:Intermittently
+k 2:Exponential Backoff
+w 0:intermittent, backoff first|1:timeouts don't reduce rate|3:retrying all 4xx is wrong
+e Intermittent throttling → exponential backoff
+
+@T2Q33
+t r:available even when offline|r:synchronize with other devices
+k 1:AppSync
+w 0:auth only|2:creds only|3:hosting
+e Offline + sync across devices → AppSync
+
+@T2Q34
+t r:notify each partner|c:without affecting other partners' orders|r:minimal code changes|s:shared Lambda function
+k 0:SNS topic and subscribe each partner / filter policy
+w 1:Lambda per partner = more code|2:topic per partner = more code|3:topic per partner, manual routing
+e One topic, route per subscriber → SNS message filtering
+
+@T2Q35
+t r:postpone the delivery of new messages|c:for a few seconds|s:SQS
+k 1:delay queues
+w 0:FIFO is ordering|2:DLQ isolates failures|3:hides already-received messages
+e Delay new messages → delay queue (DelaySeconds); hide in-flight → visibility timeout
+
+@T2Q36
+t r:create an account|c:images ranging in size from 500 KB to 5 MB|r:least operational overhead|s:API Gateway REST API
+k 2:Cognito user pools to manage user accounts / store the images in Amazon S3 and save the image object's S3 key
+w 0:IAM user per app user is wrong|1:DynamoDB item limit 400 KB|3:identity pools don't manage accounts or authorize APIs
+e User accounts + API auth → user pool authorizer; big blobs → S3, key in DynamoDB
+
+@T2Q37
+t r:does not hit latency bottlenecks|c:traffic spike|s:Lambda
+k 2:provisioned concurrency on a schedule
+w 0:reserved caps, doesn't pre-warm|1:no scaling benefit|3:cold starts still hit
+e Known spike, avoid cold starts → scheduled provisioned concurrency
+
+@T2Q38
+t c:multiple trades can try and update an item at the same time|r:only the last updated value
+k 0:ConsistentRead = true while doing GetItem
+w 1:UpdateItem has no ConsistentRead|2:PutItem has no ConsistentRead|3:PutItem has no ConsistentRead
+e Read the latest DynamoDB value → GetItem with ConsistentRead=true
+
+@T2Q39
+t s:API key|c:must not impact the application's performance|r:most secure approach
+k 0:Secrets Manager
+w 1:S3 file less secure, no rotation|2:DB for secrets, overkill|3:hardcoded secret
+e Store a third-party API key → Secrets Manager (cache in SDK)

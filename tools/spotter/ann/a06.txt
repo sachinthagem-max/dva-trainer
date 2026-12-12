@@ -1,0 +1,155 @@
+@T3Q27
+t s:Amazon SQS|r:minimize the costs
+k 3:long polling
+w 0:hides messages, not cost|1:delays delivery|2:more empty calls = more cost
+e Cut SQS cost / empty receives → long polling
+
+@T3Q28
+t r:monthly database backups must be retained for the duration of the contract|c:limit on backup retention for automated backups
+k 0:cron event in CloudWatch / database snapshot
+w 1:HA, not backups|2:max 35 days|3:not backups
+e Keep RDS backups beyond 35 days → scheduled manual snapshots
+
+@T3Q29
+t s:RDS|c:inside a private subnet|r:connect AWS Lambda function to its RDS instance
+k 3:connect to VPC with private subnet and Security Group
+w 0:public subnet gives Lambda nothing|1:layers are code packaging|2:config, not connectivity
+e Lambda → private RDS → attach Lambda to VPC subnets + SG
+
+@T3Q30
+t s:ECS clusters|c:instances created in the second run were also launched in 'MainCluster'
+k 1:/etc/ecs/ecs.config
+w 0:SGs don't pick clusters|2:would fail, not join wrong one|3:no rebuild needed
+e ECS instance joins wrong cluster → ECS_CLUSTER in /etc/ecs/ecs.config
+
+@T3Q31
+t r:reducing the number of calls made to endpoint|r:improve latency|s:API Gateway|c:look up popular movies from the past
+k 0:API Gateway Caching
+w 1:config only|2:not a caching layer|3:transforms only
+e Fewer backend calls, faster API → API Gateway caching
+
+@T3Q32
+t r:real-time alerts and notifications|r:avoid implementing complex polling
+k 0:WebSocket APIs
+w 1:request/response only|2:request/response only|3:no server push
+e Server push, no polling → API Gateway WebSocket API
+
+@T3Q33
+t r:enable detailed monitoring|s:AWS CLI|s:Amazon EC2 instances your team uses
+k 3:monitor-instances --instance-ids
+w 0:flag is --instance-ids|1:launches new instances|2:launches new, wrong syntax
+e Detailed monitoring on existing EC2 → aws ec2 monitor-instances --instance-ids
+
+@T3Q34
+t r:gradually introduce the second version|r:routing only 10% of the incoming traffic to the new Lambda version
+k 3:Lambda aliases
+w 0:networking|1:labels only|2:config only
+e % traffic to new Lambda version → weighted alias
+
+@T3Q35
+t s:Amazon RDS for PostgreSQL|r:resilient for disaster recovery
+k 0:cross-Region Read Replicas|4:backups in a single AWS Region
+w 1:automated backups stay in one Region|2:performance, not DR|3:Aurora feature
+e RDS DR → cross-Region read replica + automated backups
+
+@T3Q36
+t r:same ordered clickstream data|c:within a window of 7 days|r:billing process and auditing process
+k 0:Kinesis Data Streams
+w 1:no replay, no multiple consumers|2:messages deleted on consume|3:analytics, not storage
+e Ordered, replayable, multiple consumers → Kinesis Data Streams
+
+@T3Q37
+t r:ingesting and analyzing the multiple terabytes of real-time data|r:flexibility to direct this data to other downstream systems
+k 1:Kinesis Data Streams
+w 0:not streaming analytics|2:fixed destinations|3:batch ETL
+e Real-time ingest to many custom consumers → Kinesis Data Streams (Firehose = fixed sinks)
+
+@T3Q38
+t c:private S3 bucket|r:display the profile photos in a secure way
+k 1:pre-signed URL
+w 0:images in RDS is wrong|2:public = insecure|3:item limit 400 KB, wrong place
+e Show private S3 images securely → pre-signed URLs
+
+@T3Q39
+t c:web fonts that are hosted on another S3 bucket B are not loading|s:S3 bucket A
+k 0:CORS on the bucket B
+w 1:policies aren't the block|2:wrong bucket|3:irrelevant
+e Cross-origin assets fail → CORS on the bucket serving them
+
+@T3Q40
+t r:manage configuration externally, securely|r:load dynamically into the application at runtime|c:does not want to re-deploy
+k 3:SSM Parameter Store
+w 0:API Gateway feature|1:not secure config management|2:changes need redeploy/restart
+e External config loaded at runtime → SSM Parameter Store
+
+@T3Q41
+t r:total set size/number of environment variables|s:Lambda
+k 3:4 KB. There is no limit on the number
+w 0:limit is 4 KB|1:4 KB, no count limit|2:no count limit
+e Lambda env vars → 4 KB total, any number
+
+@T3Q42
+t c:re-authenticate when they switch pages|c:not seen in your local machine|s:Application Load Balancer
+k 1:stickiness
+w 0:TLS isn't sessions|2:IP doesn't affect sessions|3:slow-start is warm-up
+e Users logged out between requests behind ALB → sticky sessions (or shared session store)
+
+@T3Q43
+t r:always kept encrypted on Amazon S3|r:AWS managed solution|r:full control to create, rotate and remove the encryption keys
+k 2:SSE-KMS
+w 0:not an S3 option|1:you manage keys yourself|3:no key control
+e S3 encryption + you control keys, AWS manages → SSE-KMS (customer-managed key)
+
+@T3Q44
+t c:111 GB object|s:AWS KMS
+k 1:`GenerateDataKey` / plaintext key to encrypt the data
+w 0:Encrypt limit 4 KB|2:no such API|3:can't encrypt with encrypted key
+e Big data + KMS → GenerateDataKey, encrypt locally (envelope)
+
+@T3Q45
+t r:modeling the entire software delivery process|r:manual approvals
+k 2:one CodePipeline / manual approval step
+w 0:needless glue code|1:over-built|3:networking, irrelevant
+e Approval gate in CI/CD → CodePipeline manual approval action
+
+@T3Q46
+t s:Step Functions|r:human approval as one of the steps
+k 2:can also support any human approval steps|3:Express Workflows for workloads with high event rates and short duration
+w 0:Standard does support humans|1:Express lacks some patterns|4:Standard max is 1 year
+e Step Functions → Standard: long, auditable, human steps (≤1 yr); Express: high volume, ≤5 min
+
+@T3Q47
+t c:objects in S3 buckets have different owners|r:automatically make the S3 bucket owner, also the owner of all objects
+k 3:S3 Object Ownership
+w 0:browser cross-origin|1:ACLs don't change owners|2:analyzes access, doesn't change owner
+e Bucket owner owns all objects → S3 Object Ownership (bucket owner enforced)
+
+@T3Q48
+t r:actively troubleshoot any failures in the Lambda functions
+k 2:logging statements / CloudWatch logs
+w 0:events, not debugging|1:source control|3:deployments
+e Debug Lambda failures → log statements → CloudWatch Logs
+
+@T3Q49
+t s:Amazon S3 bucket access policy|s:aws:MultiFactorAuthAge|r:what the policy is for
+k 0:explicitly denies access to the Production bucket / within the last thirty minutes
+w 1:no Cognito in policy|2:allows all buckets|3:no home directory variables
+e Deny + MultiFactorAuthAge > 1800 → MFA within 30 min required for that bucket
+
+@T3Q50
+t c:explicitly been denied all access to EC2 instances|c:allowed permission for EC2:Describe
+k 3:explicit deny
+w 0:order doesn't matter|1:not a state|2:deny beats allow
+e Explicit Deny always wins
+
+@T3Q51
+t r:orchestrate a multi-source high-volume flow of data|r:run in sequence|r:handle reprocessing of data in case of errors|r:minimal maintenance
+k 2:Step Functions
+w 0:batch compute|1:transport, no orchestration|3:ETL, weaker orchestration and retries
+e Ordered steps + retries/error handling → Step Functions
+
+@T3Q52
+t s:Dead Letter Queue (DLQ)|s:AWS Lambda|r:add a message into a DLQ
+k 1:asynchronous|3:fails all processing attempts
+w 0:sync errors go to caller|2:success isn't dead-lettered|4:success after retry isn't dead-lettered
+e Lambda DLQ → async invocation that fails all retries

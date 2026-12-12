@@ -193,6 +193,7 @@ const TOTAL={palace:642,exam:390};
 const NAMES={palace:"Memory palace",exam:"Practice questions"};
 const PAGES=[
  {id:"exam",href:"exam.html",t:"Exam mode",d:"390 real-style questions from your six practice tests: 65-question timed mocks, quick 10s by domain, and the mistake deck (your 4 misses are already in it)."},
+ {id:"spotter",href:"spotter.html",t:"Keyword spotter",d:"All 390 questions with the giveaway words highlighted, the matching phrase underlined in the right answer, why each wrong option loses, and an eye rule. Spot mode hides the marks so you train your eye first."},
  {id:"palace",href:"palace.html",t:"Memory palace",d:"642 cards in 25 rooms over 4 floors, one per domain. Spaced review, multiple choice, look-alike pairs and numbers."},
  {id:"guide",href:"guide.html",t:"80/20 expert guide",d:"Decision rules, traps and numbers per domain, with RCU/WCU, concurrency, SQS backlog and Kinesis shard calculators."},
  {id:"gaps",href:"gaps.html",t:"Gap analysis",d:"What your old DVA-C02 notes missed for DVA-C03, and where your practice tests put the weight."}
@@ -259,7 +260,7 @@ $("goalChips").addEventListener("click",e=>{const b=e.target.closest("[data-g]")
 $("cal").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const a=DVA.activity()[b.dataset.k];
  $("calPick").textContent=fmt(b.dataset.k,{weekday:"long",day:"numeric",month:"long"})+": "+(a?["palace","exam"].filter(k=>a[k]).map(k=>a[k]+" in "+NAMES[k].toLowerCase()).join(", "):"no practice")+"."});
 
-const IOK=["dva-palace-v1","dva-exam-v1","dva-site-log","dva-site-prefs"];
+const IOK=["dva-palace-v1","dva-exam-v1","dva-spotter-v1","dva-site-log","dva-site-prefs"];
 $("expBtn").onclick=()=>{const o={};IOK.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)o[k]=v});const b=new Blob([JSON.stringify({app:"dva-trainer",v:1,data:o})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="dva-trainer-progress-"+DVA.dayKey()+".json";document.body.appendChild(a);a.click();a.remove();$("ioMsg").textContent="Exported."};
 $("impBtn").onclick=()=>{const i=document.createElement("input");i.type="file";i.accept=".json,application/json";i.onchange=()=>{const f=i.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!o||o.app!=="dva-trainer"||!o.data)throw 0;IOK.forEach(k=>{if(typeof o.data[k]==="string")localStorage.setItem(k,o.data[k])});$("ioMsg").textContent="Imported.";render()}catch(e){$("ioMsg").textContent="That file isn't a DVA trainer export."}})};i.click()};
 window.addEventListener("dva-change",render);window.addEventListener("dva-sync",render);

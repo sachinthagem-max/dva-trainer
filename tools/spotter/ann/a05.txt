@@ -1,0 +1,155 @@
+@T3Q1
+t c:high volume of data going into X-Ray|r:obtain tracing trends while reducing costs|r:minimal disruption
+k 3:X-Ray sampling
+w 0:not a cost lever|1:no such thing|2:filters view, not ingestion
+e Too much X-Ray data / cost → sampling rules
+
+@T3Q2
+t s:Each service line of the firm has its own AWS account|r:NOT feasible for cross-account access
+k 2:within different partitions
+w 0:feasible|1:feasible|3:feasible
+e Cross-account roles can't cross partitions (aws vs aws-cn/gov)
+
+@T3Q3
+t s:public API Gateway|s:accessed by clients from another domain|r:prevent other unauthorized domains
+k 3:CORS
+w 0:API Gateway has no SG|1:transforms payloads|2:limits everyone equally
+e Restrict which browser domains call your API → CORS
+
+@T3Q4
+t c:routes more traffic to one instance or Availability Zone than the others
+k 0:capacity type aren’t equally distributed|4:Sticky sessions
+w 1:disabled-AZ targets get no traffic|2:short-lived conns balance well|3:ALB cross-zone is on by default
+e Uneven ELB traffic → sticky sessions or uneven instance spread
+
+@T3Q5
+t r:scalable user management system with log-in/sign-up|r:Multi-Factor Authentication (MFA)|r:LEAST amount of development effort
+k 0:Cognito to enable Multi-Factor Authentication|1:Cognito for user-management
+w 2:custom build|3:custom build|4:Cognito already does MFA
+e Sign-up/sign-in + MFA, least effort → Cognito user pools
+
+@T3Q6
+t s:static website on Amazon Simple Storage Service (S3)|c:users from other parts of the world are experiencing slow responses
+k 2:CloudFront
+w 0:not for static sites|1:not a feature|3:speeds uploads, not reads
+e Slow global reads of static site → CloudFront
+
+@T3Q7
+t c:triggers successfully|c:encounters a failure while attempting to write data to the DynamoDB table
+k 3:does not have IAM permissions to write to DynamoDB
+w 0:it did run|1:not needed outside VPC|2:it did run
+e Lambda runs but fails to write → execution role lacks permission
+
+@T3Q8
+t r:archive no more than two application revisions|s:EC2 instances associated with tag group
+k 3:CodeDeploy Agent
+w 0:logs only|1:pipeline doesn't manage disk|2:no relation
+e Limit stored revisions on instances → CodeDeploy agent config (max_revisions)
+
+@T3Q9
+t s:CodeBuild|r:scaling and running builds in parallel
+k 0:scales automatically
+w 1:not needed|2:no such feature|3:CodeBuild is managed
+e CodeBuild parallel builds → automatic, fully managed
+
+@T3Q10
+t r:secure at every stage of its lifecycle|s:EBS volumes
+k 2:both in-flight encryption and encryption at rest
+w 0:in-flight is supported|1:at rest is supported|3:supports both
+e Encrypted EBS → at rest + in transit (instance↔volume) + snapshots
+
+@T3Q11
+t s:Application Load Balancer|r:capture the client's IP address
+k 2:X-Forwarded-For
+w 0:S3 logs, not app|1:logs, not in-app capture|3:not a real header
+e Client IP behind ALB → X-Forwarded-For header
+
+@T3Q12
+t r:replication of any data stored in its S3 buckets|r:characteristics are correct
+k 3:bucket level, a shared prefix level, or an object level|4:lifecycle actions are not replicated
+w 0:tags can replicate|1:only new objects (old need Batch Replication)|2:metadata is kept
+e S3 replication → new objects only, keeps metadata/tags, no lifecycle actions, scope by prefix/tag
+
+@T3Q13
+t s:EC2 instance|r:access the orders securely|s:S3
+k 0:IAM role
+w 1:long-lived keys on disk|2:public, insecure|3:not an access method
+e EC2 → AWS service access → IAM role (instance profile)
+
+@T3Q14
+t s:SSE-KMS|c:access denied error when calling the `PutObject` API|s:`s3:putObject` permission
+k 2:`kms:GenerateDataKey`
+w 0:no such action|1:bucket isn't denying|3:ACLs don't cover KMS
+e SSE-KMS PutObject denied → need kms:GenerateDataKey (Get needs kms:Decrypt)
+
+@T3Q15
+t s:Cognito user pools and Cognito identity pools|r:only authorized users can access their own files|c:5 KB to 500 MB|r:most efficient
+k 3:IAM policy with the Amazon Cognito identity prefix
+w 0:extra code, payload limits|1:runs after the fact|2:extra code
+e Per-user S3 folders with Cognito → IAM policy using ${cognito-identity.amazonaws.com:sub}
+
+@T3Q16
+t r:IAM Database Authentication
+k 1:RDS MySQL|3:RDS PostGreSQL
+w 0:not supported|2:not supported|4:not supported
+e IAM DB auth → MySQL, PostgreSQL (and MariaDB/Aurora)
+
+@T3Q17
+t s:CodeDeploy|r:re-route traffic from your application's original environment to the new environment
+k 3:Blue/Green
+w 0:EB term|1:same instances|2:EB term
+e Shift traffic to a new environment → CodeDeploy blue/green
+
+@T3Q18
+t r:track CPU utilization|c:every 10 seconds|r:BEST solution
+k 1:high-resolution custom metric
+w 0:5-minute default|2:support can't change it|3:1-minute minimum
+e Sub-minute metrics → high-resolution custom metric (detailed = 1 min)
+
+@T3Q19
+t s:ElastiCache|r:BEST fit
+k 0:read-heavy|1:compute-intensive
+w 2:a cache can't JOIN|3:not ETL tooling|4:caches help reads
+e ElastiCache → read-heavy or expensive-to-compute results
+
+@T3Q20
+t r:select EC2 instances from a list of pre-approved instance types
+k 2:parameter with the list of EC2 instance types as AllowedValues
+w 0:clumsy, no validation|1:mappings aren't user input|3:pseudo params are AWS-fixed
+e Restrict input choices in CFN → Parameter AllowedValues
+
+@T3Q21
+t c:400 Write Capacity Units (WCU’s) shared across 4 partitions|c:One of the partitions receives 250 WCU/second|s:ProvisionedThroughputExceededException
+k 3:hot partition
+w 0:WCU is per table|1:not a cause|2:would be AccessDenied
+e One partition over its share → hot partition; spread the key
+
+@T3Q22
+t c:high volumes of orders might stress SQS|r:precautionary measure
+k 2:highly scalable and does not need any intervention
+w 0:FIFO is slower, not faster|1:no capacity setting|3:no such feature
+e SQS volume worries → scales automatically
+
+@T3Q23
+t r:Users will need to register first|r:user management to be fully managed|s:API Gateway
+k 2:Cognito User Pools
+w 0:no user registration|1:doesn't exist|3:you'd build user management
+e Register users + protect API → Cognito user pool authorizer
+
+@T3Q24
+t r:promote the test stage to the prod stage|c:test stage and a prod stage
+k 1:Update stage variable
+w 0:needs a stage|2:promotion is fine|3:wasteful, risky
+e Promote stage in API Gateway → switch via stage variables
+
+@T3Q25
+t r:simulations of API components|r:isolate the development effort
+k 0:MOCK
+w 1:real backend|2:real backend|3:real Lambda
+e Simulate API without backend → MOCK integration
+
+@T3Q26
+t s:on-premises Linux server|r:X-Ray tracing|r:minimal configuration
+k 1:X-Ray daemon
+w 0:agent doesn't relay traces this way|2:SDK needs the daemon to send|3:wrong API, extra code
+e X-Ray from on-prem/EC2 → run the X-Ray daemon

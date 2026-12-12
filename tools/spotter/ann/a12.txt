@@ -1,0 +1,155 @@
+@T5Q53
+t r:perform testing on a low volume of traffic for new API versions|s:API Gateway
+k 3:Canary Deployment
+w 0:config only|1:transforms|2:auth
+e Small % of traffic to new API version → API Gateway canary release
+
+@T5Q54
+t c:200 users|r:personal space in the S3 bucket|s:`/home/<username>`|r:efficiently
+k 2:policy variables
+w 0:200 policies|1:200 policies|3:manual upkeep
+e One policy for per-user folders → policy variables on a group
+
+@T5Q55
+t c:remove the IAM role from the EC2 instance|c:Writes stopped working but reads are still working
+k 1:bucket policy authorizes reads
+w 0:would affect writes too|2:no such thing|3:would affect both
+e Reads survive role removal → bucket policy allows reads
+
+@T5Q56
+t s:CodeBuild|c:fails to pull a Docker image into the build environment
+k 1:Missing IAM permissions
+w 0:it can|2:not the usual cause|3:not the cause
+e CodeBuild can't pull image (ECR) → service role lacks permissions
+
+@T5Q57
+t r:optimize the startup time of the Lambda function|r:faster initialization
+k 0:provisioned concurrency
+w 1:network, not init|2:caps, not warm|3:skips Lambda, not init
+e Lambda cold start → provisioned concurrency
+
+@T5Q58
+t s:on-premises application|r:leverage Amazon CloudWatch to monitor and troubleshoot
+k 0:CloudWatch agent on the on-premises server by using IAM user credentials
+w 1:CloudWatch doesn't read S3|2:can't pull from servers|3:needless hop
+e CloudWatch for on-prem servers → CloudWatch agent with IAM user creds
+
+@T5Q59
+t s:Internet-facing load balancer|c:receive timeout errors|r:What should be checked first
+k 3:Security Groups
+w 0:not network|1:would be 5xx|2:not a thing that causes timeouts
+e Timeouts (not errors) → security groups
+
+@T5Q60
+t s:Cognito user pools|r:track every user login activity via a notification sent as an email|r:MOST optimal|c:within a short period
+k 1:post-authentication Lambda trigger
+w 0:over-built|2:identity pools have no triggers|3:pre-auth fires before success
+e Act after each successful login → Cognito post-authentication trigger
+
+@T5Q61
+t s:Amazon S3|r:analyzes the output of the daily job for any sensitive financial information|r:MOST efficiently
+k 3:Macie / SensitiveData:S3Object/Financial
+w 0:personal, not financial|1:DIY code|2:custom, not financial
+e Sensitive data in S3 → Macie (finding type matches data kind)
+
+@T5Q62
+t s:SAM|r:give buckets read access
+k 0:S3ReadPolicy
+w 1:too broad|2:SQS|3:Lambda
+e SAM read-only S3 → S3ReadPolicy template
+
+@T5Q63
+t s:X-Ray daemon|s:AWS Fargate
+k 0:sidecar container|3:IAM task role
+w 1:no EC2 in Fargate|2:no daemon sets on Fargate|4:no EC2 in Fargate
+e X-Ray on Fargate → sidecar container + task role
+
+@T5Q64
+t c:create an LSI and a GSI|c:experiencing throttling|c:RCU and WCU provisioned are still sufficient
+k 3:GSI is throttling
+w 0:not lag|1:LSI uses table capacity|2:not true
+e Table fine but throttled after GSI → GSI needs its own capacity
+
+@T5Q65
+t r:server-side encryption with customer-provided encryption keys|s:PUT, GET, Head, and Copy
+k 0:SSE-C
+w 1:not server-side|2:AWS-held keys|3:AWS-held keys
+e Customer-provided keys → SSE-C
+
+@T6Q1
+t s:Kinesis Data Streams (KDS)|c:Multiple consumer applications|c:performance lag for the data delivery speed
+k 0:Enhanced Fanout
+w 1:no custom consumers|2:not a stream|3:not a stream
+e Many KDS consumers lagging → enhanced fan-out
+
+@T6Q2
+t s:Origin Groups|r:origin failover
+k 0:routes all incoming requests to the primary origin|3:only when the HTTP method of the viewer request is GET, HEAD or OPTIONS
+w 1:one primary, one secondary|2:two origins|4:cache hit serves from cache
+e CloudFront origin failover → primary always tried first; only GET/HEAD/OPTIONS fail over
+
+@T6Q3
+t r:enforce encryption in transit|s:S3 GetObject|c:across multiple AWS accounts
+k 1:bucket to deny access / "aws:SecureTransport": "false"
+w 0:allow on false is backwards|2:wrong resource, backwards|3:wrong resource
+e Enforce HTTPS on S3 → bucket policy Deny when aws:SecureTransport=false
+
+@T6Q4
+t s:Application Load Balancer|r:query string condition
+k 2:QueryStringConfig
+w 0:header config|1:an action, not condition|3:path config
+e ALB query-string condition → QueryStringConfig key/value pairs
+
+@T6Q5
+t c:tasks for containers are not using the permissions assigned to them|s:`/etc/ecs/ecs.config`|r:allow ECS tasks to use IAM roles
+k 2:`ECS_ENABLE_TASK_IAM_ROLE`
+w 0:registry auth|1:logging|3:cluster name
+e ECS task roles on EC2 launch type → ECS_ENABLE_TASK_IAM_ROLE=true
+
+@T6Q6
+t c:process takes longer than usual|r:same raw footage is not processed by multiple consumers|s:SQS
+k 0:ChangeMessageVisibility
+w 1:receive wait, not visibility|2:short poll doesn't extend|3:delays new messages only
+e Job running long → ChangeMessageVisibility to extend timeout
+
+@T6Q7
+t s:Lambda function in its AWS Account A|r:access a DynamoDB table in another AWS Account B
+k 3:Modify the trust policy of the role in Account B
+w 0:trust policy on wrong role|1:resource policy (now possible, not the classic answer)|2:duplicates code
+e Cross-account → role in B trusts A's execution role; Lambda calls AssumeRole
+
+@T6Q8
+t r:10 strongly consistent reads per second of 4 KB
+k 0:10
+w 1:wrong size math|2:that's eventual|3:wrong math
+e 4 KB strong read = 1 RCU → 10
+
+@T6Q9
+t s:CloudFront|c:latency when there is a cache miss|r:redirecting requests on cache misses to the S3 bucket in the Region that is nearest
+k 0:Lambda@Edge / origin request event
+w 1:viewer request runs every time|2:CF Functions can't change origin; viewer event|3:CF Functions can't use origin events
+e Change origin on cache miss → Lambda@Edge on origin request
+
+@T6Q10
+t s:CodeBuild|r:quickly troubleshoot|s:BuildSpec file
+k 0:CodeBuild locally
+w 1:no such feature|2:metrics|3:can't SSH (sessions aside)
+e Debug buildspec fast → run CodeBuild locally with the agent
+
+@T6Q11
+t c:year-long contract|c:steady traffic|r:no down-time|r:cost-optimal
+k 2:Reserved Instances
+w 0:pricier for steady load|1:interruptible|3:not cloud
+e Steady 1-year workload → Reserved Instances
+
+@T6Q12
+t r:find the user name that created an EBS volume|c:searching CloudTrail events logs but wasn't successful
+k 2:'CreateVolume' aren't available for EBS volumes created during an Amazon EC2 launch
+w 0:unrelated|1:unrelated|3:no such event
+e No CreateVolume in CloudTrail → volume made during RunInstances
+
+@T6Q13
+t s:DynamoDB|c:consistently recording high latency|r:reduce the latency
+k 0:eventually consistent reads|2:Global tables
+w 1:increases latency|3:pooling helps|4:DAX is for reads
+e Lower DynamoDB latency → eventual reads, global tables, connection reuse

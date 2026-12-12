@@ -1,0 +1,155 @@
+@T5Q27
+t s:Lambda integration|s:stage variable|c:"Internal server error" and a 500 status code
+k 0:resource-based AWS Identity and Access Management (IAM) policy so that it grants invoke permission to the API Gateway
+w 1:execution role is the wrong direction|2:aliases work|3:that's 429, not 500
+e Stage-variable Lambda gives 500 → add lambda:InvokeFunction permission for API Gateway
+
+@T5Q28
+t r:expose an HTTPS endpoint|s:Elastic Beanstalk
+k 0:.ebextensions folder to configure the Load Balancer
+w 1:EB manages its stack|2:not HTTPS|3:that's HTTP
+e HTTPS on EB → .ebextensions config for the load balancer listener + cert
+
+@T5Q29
+t c:traffic spikes|r:consistent updates to the product prices|r:cache never goes out of sync
+k 3:write to the backend first and then invalidate the cache
+w 0:stale until TTL|1:race conditions|2:risks data loss
+e Cache must never be stale → write DB then invalidate cache
+
+@T5Q30
+t r:know the security group and the instance id of the current instance
+k 0:169.254.169.254/latest/meta-data
+w 1:wrong IP|2:user-data is the boot script|3:overkill
+e Instance info from inside → instance metadata 169.254.169.254
+
+@T5Q31
+t r:3 different Docker Containers simultaneously|s:Elastic Beanstalk platform
+k 1:Docker multi-container
+w 0:not needed|2:one container|3:not needed
+e Several containers per EB instance → multi-container Docker (ECS)
+
+@T5Q32
+t r:security best practices|s:non-public S3 bucket|s:EC2
+k 3:EC2 service role
+w 0:long-lived keys|1:wrong trusted service|2:keys in user data
+e EC2 reads private S3 → EC2 service role via instance profile
+
+@T5Q33
+t c:rapidly increasing workload might exceed the available database storage|r:minimum development effort|s:RDS MySQL
+k 3:storage auto-scaling for RDS MySQL
+w 0:migration effort|1:migration effort|2:reads, not storage
+e RDS running out of disk → enable storage autoscaling
+
+@T5Q34
+t r:invoke an AWS Lambda function every hour|r:serverless way
+k 3:EventBridge
+w 0:stream source|1:queue source|2:object events
+e Scheduled Lambda → EventBridge schedule
+
+@T5Q35
+t r:intermediary files it needs to store on its disk and then discard|s:Lambda
+k 2:/tmp
+w 0:package is read-only|1:not temporary|3:layers, read-only
+e Lambda scratch space → /tmp (up to 10 GB)
+
+@T5Q36
+t c:taking more than 15 minutes to process each message|r:MOST scalable way|s:Lambda
+k 1:EC2 instances in an Auto Scaling group to poll the messages from an SQS queue
+w 0:single instance doesn't scale|2:15 min is hard max|3:DB doesn't fix runtime
+e Jobs > 15 min → SQS + EC2 Auto Scaling workers
+
+@T5Q37
+t s:Serverless Application Model (SAM)|r:correct order of execution to successfully deploy
+k 2:upload the template to S3 => deploy your application to the cloud
+w 0:SAM doesn't use CodeCommit/CodeDeploy here|1:templates go to S3|3:deploy happens via CFN
+e SAM flow → build → package (upload to S3) → deploy
+
+@T5Q38
+t s:STS to request credentials|c:after an hour your application stops working
+k 3:renew the credentials after 1 hour
+w 0:no|1:worked for an hour|2:made up
+e Works then fails after 1 h → STS creds expired; refresh
+
+@T5Q39
+t r:paginate the results of an S3 List to show 100 results per page|r:minimize the number of API calls
+k 3:--starting-token|4:--max-items
+w 0:more calls, not per-page|1:not a CLI option|2:not a CLI option
+e CLI pagination → --max-items + --starting-token (page-size = per-call size)
+
+@T5Q40
+t c:three Amazon EC2 instances|c:falls below two|r:most cost-effective
+k 0:rolling with additional batch / batch size parameter to 1
+w 1:drops to 1 instance|2:doubles fleet, pricier|3:not a deploy policy
+e Keep capacity during EB deploy, cheap → rolling with additional batch
+
+@T5Q41
+t r:declare an AWS Lambda function in CloudFormation
+k 2:zip to S3 and refer the object|4:inline / no third-party dependencies
+w 0:needs a zip, not folder|1:inline can't reference deps zip|3:not a source
+e Lambda in CFN → S3 zip (Code.S3Key) or inline ZipFile (no deps)
+
+@T5Q42
+t s:SQS FIFO queues|r:guarantee the ordering|s:`user_id`
+k 0:MessageGroupId
+w 1:dedup|2:doesn't exist|3:doesn't exist
+e FIFO ordering per key → MessageGroupId
+
+@T5Q43
+t r:subset of the attributes|s:DynamoDB scan
+k 3:--projection-expression
+w 0:per-call size|1:pagination|2:filters items, not attributes
+e Fewer attributes → projection; fewer items → filter
+
+@T5Q44
+t s:CSV format|r:only 3 columns out of the 10|r:minimize compute and network costs
+k 2:S3 Select
+w 0:storage classes|1:object listing|3:access logs
+e Pull subset of rows/columns from S3 object → S3 Select
+
+@T5Q45
+t c:private subnet|r:private access|s:S3|s:DynamoDB
+k 2:gateway endpoint for S3 and DynamoDB each
+w 0:works but interface costs more|1:no "API endpoint"|3:pricier
+e Private S3 + DynamoDB access → gateway endpoints (free, route table)
+
+@T5Q46
+t s:origin access identity (OAI)|r:allow access to the login page for unauthenticated users|r:ensuring the security of all private content
+k 3:second cache behavior / path of the login page / viewer access as unrestricted
+w 0:needless swap of default|1:second distribution, overkill|2:failover isn't path routing
+e Open one path, keep rest private → extra cache behavior with path pattern
+
+@T5Q47
+t s:cross-stack referencing|r:use the exported value in another stack
+k 1:`!ImportValue`
+w 0:same-stack attributes|2:string substitution|3:same-stack refs
+e Use another stack's export → !ImportValue
+
+@T5Q48
+t s:static HTML5 website|c:'HTTP response code 403 (Access Denied)'|s:S3 website endpoint
+k 2:bucket policy
+w 0:not the cause|1:public access isn't a role|3:not cross-origin
+e S3 website 403 → public-read bucket policy (and unblock public access)
+
+@T5Q49
+t r:at least ten instances of a task definition are kept running|s:AWS CLI
+k 2:create-service / --desired-count 10
+w 0:one-off tasks|1:not AWS CLI|3:ECR is registry
+e Keep N tasks running → ecs create-service --desired-count N
+
+@T5Q50
+t s:DNS name is pointing to the IP address of the instance|r:without any downtime
+k 3:Elastic IP
+w 0:DNS server, not HTTP|1:private, not public|2:still needs a static IP
+e Swap instance without changing IP → Elastic IP
+
+@T5Q51
+t r:HTTPS endpoint and an HTTP endpoint|r:redirect traffic to HTTPS|s:Elastic Beanstalk
+k 1:Open up port 80 & port 443|2:redirect HTTP traffic to HTTPS|4:SSL certificate to the Load Balancer
+w 0:need 443|3:need 80 for redirect|5:backwards
+e HTTP→HTTPS on EB → open 80 + 443, cert on LB, redirect HTTP
+
+@T5Q52
+t c:2 GB|r:fastest way to upload|s:on-premises data center
+k 3:multipart upload with S3 transfer acceleration
+w 0:slow single stream|1:slower without acceleration|2:extra hop
+e Fastest big upload from far away → multipart + Transfer Acceleration
