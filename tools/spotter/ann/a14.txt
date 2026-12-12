@@ -1,0 +1,155 @@
+@T6Q40
+t s:Amazon CloudFront distribution|c:updated content is visible both in the bucket and through the S3 website endpoint|c:CloudFront domain continues to serve stale content
+k 2:CloudFront invalidation
+w 0:CloudFront still caches by key|1:S3 already updated|3:not a CORS problem
+e S3 updated, CloudFront stale → create invalidation (or versioned file names)
+
+@T6Q41
+t r:reference the VPC created in the network stack into its web application stack
+k 1:Export output field / Fn::ImportValue
+w 0:Ref can't cross stacks|2:need Export, Ref can't cross|3:need Export field
+e Cross-stack → Export + Fn::ImportValue
+
+@T6Q42
+t c:all components were hosted on one server|r:high availability and scalability|s:send and receive text messages
+k 0:ALB + ECS|3:API Gateway + Lambda
+w 1:storage only|2:monitoring + CDN|4:email + storage
+e Scalable HA API → ALB + ECS or API Gateway + Lambda
+
+@T6Q43
+t s:CloudFormation template in YAML|r:output the connection endpoint for the RDS database
+k 1:`!GetAtt`
+w 0:mapping lookup|2:string build|3:Ref gives the ID, not endpoint
+e Resource attribute (endpoint, ARN) → !GetAtt; ID → !Ref
+
+@T6Q44
+t s:AWS CodeCommit|r:configure a rule that reacts to changes in CodeCommit
+k 3:EventBridge Rules
+w 0:not a rule|1:no such thing|2:email, wrong tool
+e React to CodeCommit changes → EventBridge rule
+
+@T6Q45
+t r:deployed to different sets of EC2 instances at different times|s:CodeDeploy
+k 0:Deployment Groups
+w 1:lifecycle scripts|2:runs deploys|3:overkill
+e Target different instance sets → CodeDeploy deployment groups
+
+@T6Q46
+t s:Kinesis Data Streams|c:shard capacity of one|r:capacity limits of an Amazon Kinesis data stream are exceeded
+k 0:`ProvisionedThroughputExceeded`
+w 1:not a permission issue|2:you add shards yourself|3:rejected, not lost
+e Kinesis over capacity → ProvisionedThroughputExceeded
+
+@T6Q47
+t c:very high CPU utilization|c:serving secure traffic via HTTPS
+k 0:HTTPS listener on the Application Load Balancer with SSL termination|2:Certificate Manager
+w 1:pass-through keeps TLS on servers|3:HTTP listener can't terminate TLS|4:pass-through keeps TLS on servers
+e Offload TLS CPU → terminate HTTPS on ALB with ACM cert
+
+@T6Q48
+t s:internet facing|c:resolve the IP address for the load balancer|c:unexpectedly stop working after a while
+k 3:public IP may change. The DNS name is constant
+w 0:not it|1:not it|2:not it
+e Never hard-code ELB IPs → use the DNS name
+
+@T6Q49
+t c:S3 bucket private|r:access some objects as needed with a time policy constraint
+k 0:pre-signed URL
+w 1:no time limit|2:no time limit, needs identity|3:Route 53
+e Time-limited access to private S3 object → pre-signed URL
+
+@T6Q50
+t s:'DeleteOnTermination'|r:disable this flag while the instance is still running
+k 1:command line
+w 0:console can't change it on running instance|2:termination protection, different|3:can change while running
+e Change DeleteOnTermination on running instance → CLI modify-instance-attribute
+
+@T6Q51
+t r:server-side encryption|s:Advanced Encryption Standard (AES-256)|r:does not want to manage S3 encryption keys
+k 2:SSE-S3
+w 0:client manages|1:KMS key management|3:you supply keys
+e AES-256, no key management → SSE-S3
+
+@T6Q52
+t r:MINIMUM application downtime|r:ability to rollback quickly|s:Elastic Beanstalk
+k 2:Blue/Green / swap
+w 0:downtime|1:slow rollback|3:slow rollback
+e Instant rollback in EB → blue/green + CNAME swap
+
+@T6Q53
+t s:AWS Fargate|r:logging and storing of application log data must be done centrally
+k 0:awslogs log driver / `logConfiguration`
+w 1:container agent is EC2 launch type|2:no instances on Fargate|3:metrics, not logs
+e Fargate container logs → awslogs driver in task definition
+
+@T6Q54
+t s:Amazon SQS|c:message processing failures for an edge case|c:product ID is deleted
+k 2:dead-letter queue
+w 0:not for failures|1:receive tuning|3:receive tuning
+e Poison messages → DLQ
+
+@T6Q55
+t s:ECR|s:AWS CodeBuild|c:fails with an authorization issue
+k 0:IAM permissions are wrong for the CodeBuild service
+w 1:no ECS here|2:not SGs|3:no
+e CodeBuild push to ECR fails auth → CodeBuild service role permissions
+
+@T6Q56
+t s:microservices-based infrastructure|s:API Gateway|c:501 error code|r:troubleshoot
+k 0:X-Ray
+w 1:metrics, not per-request path|2:API audit|3:the API itself
+e Find which microservice fails → X-Ray
+
+@T6Q57
+t s:API Gateway with AWS Lambda integration|r:support different API versions for testing
+k 2:unique stages / stage variables
+w 0:auth, not routing|1:access control|3:custom DIY
+e API versions → stages + stage variables
+
+@T6Q58
+t s:CodeBuild|r:programmatically define your build steps
+k 1:`buildspec.yml` file in the root directory
+w 0:appspec is CodeDeploy|2:CodeDeploy, wrong dir|3:default is root
+e CodeBuild steps → buildspec.yml at root
+
+@T6Q59
+t s:host-based routing|s:*.sample.com
+k 3:test.sample.com
+w 0:no subdomain|1:different domain|2:no subdomain
+e *.domain → matches any one subdomain, not apex
+
+@T6Q60
+t r:process heavy workloads|r:improve the performance|c:without changing your code
+k 3:RAM
+w 0:longer, not faster|1:no instance types|2:code change
+e Faster Lambda, no code → more memory
+
+@T6Q61
+t s:Elastic Beanstalk|c:Load Balancer marked an EC2 instance as unhealthy|c:ASG has not replaced it
+k 3:health check type / from EC2 to ELB
+w 0:not the reason|1:LB already flagged it|2:ASG can do it
+e ASG ignores ELB health → set health check type to ELB
+
+@T6Q62
+t c:Lambda function A is not able to process any request|c:Lambda function B in the AWS account that is exceeding the concurrency limits
+k 1:reserved concurrency for the Lambda function B
+w 0:provisioned doesn't cap|2:not the cause|3:not the cause
+e One function starves others → reserved concurrency to cap it
+
+@T6Q63
+t s:API Gateway|r:HTTP headers with a client ID and user ID|r:compared to the authentication data in a DynamoDB table
+k 2:Lambda authorizer
+w 0:Cognito can't use your table|1:not an auth mechanism|3:validation, not auth
+e Custom header auth against own data → Lambda authorizer
+
+@T6Q64
+t c:source was changed from AWS CodeCommit to Amazon Simple Storage Service (S3)|r:find the user who had made the changes
+k 1:CloudTrail
+w 0:metrics|2:vulnerability scanning|3:tracing
+e Who changed config → CloudTrail
+
+@T6Q65
+t r:write 6 objects per second of 4.5KB
+k 3:30
+w 0:wrong|1:wrong|2:wrong rounding
+e WCU = ceil(KB/1) per write → 5 × 6 = 30

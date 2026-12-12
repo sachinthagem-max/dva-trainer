@@ -1,0 +1,155 @@
+@T1Q53
+t s:Auto Scaling|r:NOT correct
+k 2:only one Availability Zone|4:span across multiple Regions
+w 0:true: balances across AZs|1:true: launches into subnets|3:true: multi-AZ in one Region
+e ASG scope → one Region, many AZs; never multi-Region
+
+@T1Q54
+t r:reuse the RDS database|c:session data stored in ElastiCache can be re-created for every deployment|s:Elastic Beanstalk
+k 1:RDS database defined externally|4:ElastiCache defined in `.ebextensions/`
+w 0:cache can't ship in source code|2:cache is disposable, can live inside env|3:RDS inside env dies with it
+e EB: keep it → create outside + env vars; disposable → .ebextensions
+
+@T1Q55
+t s:AWS Cloud Development Kit (CDK)|r:correct order of steps
+k 0:template provided by AWS CDK / Build the app (optional) -> Synthesize
+w 1:CFN template start, build last|2:CDK, not CFN, template|3:build comes before synth
+e CDK flow → init → code → build → synth → deploy
+
+@T1Q56
+t s:`Transform: 'AWS::Serverless-2016-10-31'`
+k 1:Serverless Application Model (SAM) template
+w 0:that's AWS::Serverless::Function|2:Parameters is a separate section|3:intrinsics are Fn::/!
+e Transform AWS::Serverless-2016-10-31 → it's a SAM template
+
+@T1Q57
+t r:output the account number|s:Pseudo parameter
+k 2:AWS::AccountId
+w 0:stack name|1:removes a property|3:region
+e Account number in CFN → AWS::AccountId
+
+@T1Q58
+t s:`Conditions` section|r:cannot be associated with `Condition`
+k 1:Parameters
+w 0:conditions can reference others|2:outputs can be conditional|3:resources can be conditional
+e Condition can attach to Resources, Outputs (and Conditions); not Parameters
+
+@T1Q59
+t c:additional information is inconsistent across games|r:For a given name and version number|r:For a given name|r:For a given category|r:most efficient
+k 2:name as the partition key and the version number as the sort key / global secondary index that has the category as the partition key
+w 0:can't query by name+version on main key|1:Memcached isn't permanent storage|3:schema-less data, name not unique
+e Flexible attributes + query patterns → DynamoDB: PK name, SK version, GSI on category
+
+@T1Q60
+t r:significant CPU utilization|r:reducing the average runtime|s:Lambda
+k 0:memory allocation set to the maximum
+w 1:no CPU setting in Lambda|2:doesn't speed one invocation|3:code packaging, no speedup
+e More Lambda CPU → raise memory (CPU scales with it)
+
+@T1Q61
+t r:when and who has issued API calls|s:SSM Parameter Store
+k 1:CloudTrail
+w 0:no such audit feature|2:no access logs for SSM|3:no access logs for SSM
+e Who called what API, when → CloudTrail
+
+@T1Q62
+t r:authentication mechanism that returns a JWT|r:token handling and management
+k 0:Cognito User Pools
+w 1:data sync (legacy)|2:consumes tokens, doesn't issue them|3:issues AWS creds, not JWTs
+e Sign-in that returns JWTs → Cognito user pools
+
+@T1Q63
+t s:Elastic Beanstalk|r:naming convention
+k 2:`.ebextensions/<mysettings>.config`
+w 0:reversed|1:wrong form|3:wrong form
+e EB config files → .ebextensions/*.config
+
+@T1Q64
+t r:expose public APIs|r:product offerings|s:mobile developers
+k 2:API Gateway Usage Plans
+w 0:no such feature|1:auth, not packaging|3:no such feature
+e Sell/meter APIs to developers → API Gateway usage plans + API keys
+
+@T1Q65
+t r:automatically expire DynamoDB table data after one week
+k 0:TTL
+w 1:cache|2:custom code, unnecessary|3:change stream, doesn't delete
+e Auto-expire DynamoDB items → TTL
+
+@T2Q1
+t r:near real-time|s:existing Amazon Simple Notification Service (Amazon SNS) topic|r:error rate exceeds 5% of the total transactions|r:most efficient
+k 0:high-resolution custom metrics / CloudWatch alarm
+w 1:scheduled polling, not near real-time|2:polling Lambda is extra work|3:no built-in metric for external API errors
+e Alert on app-level error rate → publish custom metric + CloudWatch alarm → SNS
+
+@T2Q2
+t r:shared with a research team that is spread across the world|c:without compromising the security|s:CloudFront|r:research paper
+k 2:signed URL
+w 0:protects fields in POST, not access|1:cookies are for many files|3:filters traffic, doesn't grant access
+e Restrict one file → CloudFront signed URL (many files → signed cookies)
+
+@T2Q3
+t s:Step Functions|r:single unit of work
+k 0:"Type": "Task" / "Resource": "arn:aws:lambda
+w 1:no Resource, just passes a result|2:Wait state|3:Fail state
+e Unit of work in Step Functions → Task state with a Resource ARN
+
+@T2Q4
+t s:API Gateway|r:CANNOT be used for authenticating
+k 3:Security Token Service
+w 0:supported authorizer|1:supported authorizer|2:supported (SigV4)
+e API Gateway auth → IAM, Cognito user pools, Lambda authorizer; not STS directly
+
+@T2Q5
+t c:overwriting existing items that have the specified primary key|r:prevent this kind of overwriting|s:DynamoDB
+k 1:Conditional writes
+w 0:increments numbers|2:reads, not writes|3:no condition support
+e Stop DynamoDB overwrites → conditional write (attribute_not_exists)
+
+@T2Q6
+t r:version control system|r:support to existing Git tools
+k 3:CodeCommit
+w 0:builds|1:object versions, not Git|2:pipelines
+e Managed Git → CodeCommit
+
+@T2Q7
+t r:reserving capacity|s:reserved instance types
+k 0:Zonal Reserved Instances
+w 1:regional gives no capacity reservation|2:discount only|3:zonal does reserve
+e RI with capacity reservation → Zonal RI
+
+@T2Q8
+t s:DynamoDB|r:10 strongly consistent reads per second of 6KB
+k 1:20
+w 0:forgot 6 KB = 2 units|2:wrong rounding|3:wrong formula
+e RCU = ceil(KB/4) per strong read (½ for eventual) → 2 × 10 = 20
+
+@T2Q9
+t s:AWS CodeDeploy|r:change permissions for deployed files|r:verify the deployment success
+k 3:`appspec.yml` file in the root directory
+w 0:buildspec is CodeBuild|1:appspec must be at root|2:buildspec is CodeBuild
+e CodeDeploy hooks/permissions → appspec.yml in repo root
+
+@T2Q10
+t r:maintains at least the FULL capacity|r:MINIMAL impact of failed deployment
+k 3:Immutable
+w 0:failed batches still hit live instances|1:downtime|2:reduced capacity
+e Full capacity + safest rollback → Immutable
+
+@T2Q11
+t c:static content hosted on the EC2 instances takes too long to load|r:users globally|c:even outside of busy periods|r:improve the latency
+k 3:CloudFront distribution to cache the static content|4:static content hosted on EC2 instances to Amazon S3
+w 0:not a capacity problem|1:rewrite, doesn't fix distance|2:not a capacity problem
+e Slow static content worldwide → S3 + CloudFront
+
+@T2Q12
+t s:Target Tracking Scaling Policy|r:NOT part of
+k 2:ApproximateNumberOfMessagesVisible
+w 0:predefined metric|1:predefined metric|3:predefined metric
+e ASG predefined target metrics → CPU, NetworkIn/Out, ALBRequestCountPerTarget
+
+@T2Q13
+t s:CloudFormation|r:not a valid Parameter type
+k 0:DependentParameter
+w 1:valid AWS-specific type|2:valid|3:valid
+e CFN parameter types → String, Number, List<Number>, CommaDelimitedList, AWS::… types, SSM types

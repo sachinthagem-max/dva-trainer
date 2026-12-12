@@ -1,0 +1,155 @@
+@T1Q27
+t c:all accumulated Amazon EC2 burst balances were lost|s:ElasticBeanstalk
+k 3:immutable updates or in traffic splitting
+w 0:rolling reuses instances, keeps credits|1:all-at-once reuses instances|2:EB has no canary policy for this
+e Burst credits lost after EB deploy → new instances were launched (immutable / traffic splitting)
+
+@T1Q28
+t r:some instances should serve requests with the old application version|r:without incurring additional costs|s:Elastic Beanstalk
+k 2:Rolling
+w 0:extra batch costs money|1:new ASG costs money|3:all switch at once, no mixed versions
+e Mixed versions during deploy + no extra cost → Rolling
+
+@T1Q29
+t r:deploy resources to multiple AWS Regions|r:without additional application code
+k 1:CloudFormation template / create-stack-set
+w 0:CDK app is code; per-Region stack runs|2:Organizations has no templates|3:Lambda functions = extra code
+e Same stack in many Regions/accounts, no code → CloudFormation StackSets
+
+@T1Q30
+t s:Resource-based policies|r:only resource-based policy that the IAM service supports
+k 0:Trust policy
+w 1:ACLs belong to S3 etc.|2:identity guardrail, not resource policy|3:Organizations, not IAM
+e IAM's only resource-based policy → role trust policy
+
+@T1Q31
+t c:erroneously available for everyone, outside the organization too|r:identify similar security issues with minimum effort|s:S3 buckets
+k 3:IAM Access Analyzer
+w 0:shows last-used services|1:WORM retention|2:storage-class access patterns
+e Find resources shared outside the account/org → IAM Access Analyzer
+
+@T1Q32
+t r:beta access to some developers|c:without causing any disturbance to the existing customers|c:backward-incompatible interface changes|r:MOST operationally efficient
+k 2:development stage
+w 0:canary sends real customers to new version|1:keys don't route to a new version|3:whole new API = more to manage
+e Beta for devs, incompatible changes, same API → separate stage
+
+@T1Q33
+t c:high traffic and high availability needs|r:performance and availability are not affected|r:cost-effective
+k 2:Rolling with additional batch
+w 0:full duplicate fleet, pricier|1:capacity drops during batches|3:downtime
+e Keep full capacity, cheaper than immutable → Rolling with additional batch
+
+@T1Q34
+t s:T2.micro|c:newly created AWS account|c:35 seconds
+k 0:0 seconds
+w 1:no 30s billing unit|2:free tier covers it|3:no 60s minimum on free tier
+e New account + t2.micro → Free Tier, $0
+
+@T1Q35
+t r:deploy SSL/TLS server certificates
+k 1:Certificate Manager|4:IAM
+w 0:provisions, doesn't store certs|2:not a cert store|3:secrets, not cert deployment
+e Where TLS certs live → ACM (preferred) or IAM (regions without ACM)
+
+@T1Q36
+t r:format the data response|s:API Gateway
+k 0:Mapping Templates
+w 1:config values, not transforms|2:not an API Gateway feature|3:not an API Gateway feature
+e Reshape request/response in API Gateway → mapping templates (VTL)
+
+@T1Q37
+t s:exported an output with the name 'ELBDNSName'|c:in us-east-2|c:got an error
+k 1:Exported Output Values / unique names within a single Region
+w 0:plain outputs needn't be unique|2:only exports must be unique|3:uniqueness is per Region
+e CFN export name clash → exports must be unique per Region per account
+
+@T1Q38
+t r:identify unused IAM roles|r:minimum permissions
+k 3:IAM Access Analyzer
+w 0:cost/best-practice checks|1:vulnerability scanning|2:findings aggregator
+e Unused roles / least privilege → IAM Access Analyzer (unused access findings)
+
+@T1Q39
+t r:store your secrets securely|r:automatically rotate the database credentials|s:RDS
+k 0:Secrets Manager
+w 1:no built-in rotation|2:keys, not secrets|3:umbrella service, no rotation
+e Secret + automatic DB rotation → Secrets Manager
+
+@T1Q40
+t c:marked all the EC2 instances in the target group as unhealthy|c:you can access your website|s:Elastic Load Balancer
+k 3:route for the health check is misconfigured|4:security group of the EC2 instance does not allow
+w 0:ALB uses private IPs|1:ALB doesn't care about runtime|2:site works, disks fine
+e Site works directly but ALB says unhealthy → health check path or SG doesn't allow ALB
+
+@T1Q41
+t s:forecast-based AWS Budgets alerts|c:almost three weeks ago
+k 0:5 weeks of usage data
+w 1:not the cause|2:not a forecast issue|3:Budgets work in standalone accounts
+e Forecast budget silent on a new account → needs ~5 weeks of data
+
+@T1Q42
+t r:user-specific folders|r:policy snippet can be made generic for all team members
+k 0:policy variables
+w 1:who the policy applies to|2:can't template paths alone|3:static ARNs
+e One policy, per-user paths → policy variables like ${aws:username}
+
+@T1Q43
+t c:configured inbound traffic|s:Network Access Control List (NACL)|c:unable to connect
+k 0:Network ACLs are stateless / inbound and outbound
+w 1:reversed: SGs stateful, NACLs stateless|2:no IAM roles in SGs/NACLs|3:CLI edits are fine
+e Inbound allowed everywhere but no connection → NACL needs outbound (stateless)
+
+@T1Q44
+t s:PutRecords|c:periodic spikes|s:ProvisionedThroughputExceededException
+k 1:retry and exponential backoff|3:Decrease the frequency or size
+w 0:makes throttling worse|2:consumers don't affect writes|4:fewer shards = less capacity
+e Kinesis ProvisionedThroughputExceeded → backoff + retry, send less per call (or add shards)
+
+@T1Q45
+t s:X-Ray SDK|c:fails to send data to X-Ray|c:from within EC2|r:does NOT help
+k 1:sampling
+w 0:daemon must run on EC2|2:shows X-Ray API calls/denies|3:role grants X-Ray write
+e X-Ray works locally, fails on EC2 → daemon + instance role (sampling is irrelevant)
+
+@T1Q46
+t r:best describes how KMS Encryption works
+k 0:KMS stores the CMK
+w 1:CMKs never leave KMS|2:KMS holds the key|3:one key reused
+e KMS model → key stays in KMS, data goes in (≤4 KB), ciphertext out
+
+@T1Q47
+t s:user data|r:true about the user data
+k 0:executed with root user privileges|3:only during the boot cycle when you first launch
+w 1:runs as root|2:must stop the instance to edit|4:first boot only by default
+e EC2 user data → runs as root, first boot only
+
+@T1Q48
+t r:latencies and the client's IP address patterns|s:Application Load Balancer
+k 1:ALB access logs
+w 0:API calls, not requests|2:adds header only|3:aggregates, no client IPs
+e Per-request client IP + latency → ALB access logs
+
+@T1Q49
+t r:debug and trace data across accounts|r:visualize it in a centralized account
+k 0:X-Ray
+w 1:network flows|2:API audit|3:event bus
+e Trace requests across accounts → X-Ray (cross-account tracing)
+
+@T1Q50
+t r:Brazilian users to be served by the company's Brazilian servers|c:Other users around the globe should not be able to access
+k 1:Geolocation
+w 0:active-passive|2:split by %|3:nearest by speed, no restriction
+e Route by user's location / restrict by country → Geolocation
+
+@T1Q51
+t r:send only a certain portion of the traffic to a new version|r:roll back|c:MIMINUM downtime|s:Lambda
+k 3:send 10% of the users to this new version / reset the alias
+w 0:all traffic at once, no portion|1:no traffic shifting|2:aliases can't point to aliases
+e Shift % of Lambda traffic + instant rollback → weighted alias
+
+@T1Q52
+t s:fleet of EC2 instances|r:full control over the deployment steps|s:blue-green deployment
+k 0:CodeDeploy
+w 1:orchestrates, doesn't deploy|2:less control over steps|3:builds only
+e Fine-grained deployment control on EC2 (blue/green) → CodeDeploy

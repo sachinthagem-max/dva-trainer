@@ -1,0 +1,155 @@
+@T6Q14
+t r:serverless data store service|r:two docker containers that share resources
+k 2:single task definition using a Fargate Launch Type
+w 0:separate tasks can't share resources|1:not serverless, not shared|3:EC2 isn't serverless
+e Containers that share resources, serverless → one task definition on Fargate
+
+@T6Q15
+t r:migrate the Elastic Beanstalk environment from Team A's AWS account into Team B's AWS account
+k 3:download it to your local machine / upload to the S3 bucket in Team B's account / 'Saved Configurations'
+w 0:it is possible|1:no cross-account share|2:no cross-account import
+e Move EB env across accounts → download saved config, edit, upload to other account's S3
+
+@T6Q16
+t c:overwrites an existing log file and then tries to read|r:data discrepancies|s:Amazon S3
+k 0:always returns the latest version
+w 1:no propagation delay|2:S3 is strongly consistent|3:S3 is strongly consistent
+e S3 read-after-write → strongly consistent, always latest
+
+@T6Q17
+t c:instances hosting the web application crashes|c:load balancer continues to route traffic to that instance
+k 3:Health Checks
+w 0:DB feature|1:encryption|2:makes it worse
+e LB sends traffic to dead instance → health checks
+
+@T6Q18
+t s:Application Load Balancer|c:missed assigning target groups
+k 3:503
+w 0:forbidden|1:generic|2:target timeout
+e ALB with no targets → 503
+
+@T6Q19
+t s:Amazon Simple Queue Service (SQS)|r:maximum number of messages that can be retrieved at one time
+k 1:10
+w 0:max is 10|2:max is 10|3:max is 10
+e ReceiveMessage max batch → 10
+
+@T6Q20
+t s:EC2 Auto Scaling|r:correct statements
+k 1:both Application Load Balancers and Network Load Balancers|2:cannot add a volume
+w 0:uses a launch template, no new AMI each time|3:EC2 status checks work without ELB|4:not multi-Region
+e ASG → works with ALB/NLB, EC2 health checks without ELB, single Region, doesn't grow volumes
+
+@T6Q21
+t s:Amazon Simple Queue Service (SQS)|r:stored in the queue for a period of 12 days
+k 1:message retention setting
+w 0:ordering|2:max is 14 days|3:receive wait
+e SQS retention → 1 min to 14 days (default 4)
+
+@T6Q22
+t c:large XML payload|r:maximum data size supported by AWS KMS
+k 2:4KB
+w 0:too big|1:too big|3:too big
+e KMS Encrypt limit → 4 KB (use envelope encryption for more)
+
+@T6Q23
+t s:DynamoDB|r:appropriate partition key|r:unique attributes
+k 1:`movie_id`
+w 0:not unique, skewed|2:low cardinality|3:not unique
+e Partition key → high-cardinality unique ID
+
+@T6Q24
+t s:ECR repository|r:pull existing Docker images
+k 2:docker pull|4:aws ecr get-login
+w 0:push, and not a real command|1:ECR doesn't take access keys|3:builds, not pulls
+e Pull from ECR → ecr get-login (get-login-password) then docker pull
+
+@T6Q25
+t c:had shut it down|c:another instance of the same type automatically got launched
+k 2:Auto Scaling Group
+w 0:it did terminate|1:LBs don't launch|3:LBs don't launch
+e Terminated instance comes back → it's in an ASG
+
+@T6Q26
+t s:API Gateway stages|r:match a Lambda function variant that can be updated over time|s:prod, test, and dev
+k 3:Lambda Aliases|4:Stage Variables
+w 0:immutable, can't be updated|1:transforms|2:tracing
+e Stage → movable Lambda pointer → stage variable + alias
+
+@T6Q27
+t s:Application Load Balancer|r:decouple the user authentication process|r:minimal development effort
+k 0:Cognito User Pools for your Application Load Balancer
+w 1:identity pools don't sign users in|2:CloudFront can't do Cognito auth|3:wrong both ways
+e Offload login from app servers → ALB authentication with Cognito user pool
+
+@T6Q28
+t s:API Gateway|r:CloudWatch logging at the method level
+k 1:Security Token Service(STS) is used by API Gateway / enabled for the Region|2:ARN of an IAM role
+w 0:API-level metrics are charged too|3:$context only in access logs|4:can delete anytime
+e API Gateway CloudWatch logs → account-level IAM role ARN + STS enabled in Region
+
+@T6Q29
+t r:launch both Spot and On-Demand instances|r:CodeDeploy agent has to be automatically installed|r:most operationally efficient
+k 0:launch templates / User data
+w 1:possible but more setup|2:launch configs can't mix Spot/On-Demand|3:RAM shares resources
+e Mixed Spot/On-Demand ASG + bootstrap → launch template + user data
+
+@T6Q30
+t s:Amazon S3 turning strongly consistent|r:key characteristics
+k 3:will not return any data|4:deleted bucket might still appear
+w 0:list is consistent|1:read is consistent|2:read is consistent
+e S3 strong consistency covers objects; bucket listing is still eventual
+
+@T6Q31
+t s:RDS Multi-AZ|r:correct
+k 1:maintenance on the standby / promoting the standby|2:automatically initiates a failover
+w 0:standby serves no reads|3:replication is synchronous|4:backups taken from standby
+e Multi-AZ → synchronous standby, auto failover, no reads
+
+@T6Q32
+t c:desired capacity value of 3 and maximum capacity value of 3|c:running at 80 percent utilization
+k 2:keep running as is
+w 0:can't exceed max|1:max doesn't change itself|3:not a thing
+e At max capacity → nothing more happens
+
+@T6Q33
+t c:less frequently accessed files|r:concurrently accessed by hundreds of EC2 instances|r:most cost-effective file storage|r:immediate access
+k 3:EFS) Standard–IA
+w 0:pricier for infrequent|1:object, not file storage|2:not shared
+e Shared file system, infrequent access, cheap → EFS Standard-IA
+
+@T6Q34
+t s:EBS volumes|c:does not want to build or maintain their own encryption key management|r:what works for Amazon EBS encryption
+k 1:Region-specific setting|3:always encrypted
+w 0:encrypted snapshot stays encrypted|2:encrypt via copy, not SDK in place|4:it's per Region
+e EBS encryption → per-Region default; encrypted stays encrypted; encrypt via snapshot copy
+
+@T6Q35
+t c:every IP address being captured is the same|s:Application Load Balancer|r:identify the true IP address of the client
+k 3:X-Forwarded-For
+w 0:unreliable|1:protocol, not IP|2:not reliable
+e Client IP behind ALB → X-Forwarded-For
+
+@T6Q36
+t s:ECS container instances|r:send log information to CloudWatch Logs
+k 2:logs:DescribeLogStreams / arn:aws:logs:*:*:*
+w 0:typo, wrong extra action|1:wrong describe action|3:missing DescribeLogStreams
+e ECS instances → CloudWatch Logs: Create group/stream, PutLogEvents, DescribeLogStreams
+
+@T6Q37
+t s:S3 event notification|c:few events are missing
+k 2:two writes are made to a single non-versioned object at the same time
+w 0:versioning prevents this|1:that causes loops, not gaps|3:would stop all events
+e Missing S3 events → concurrent writes to same non-versioned key; enable versioning
+
+@T6Q38
+t s:Kinesis Data Streams|r:won't require code changes
+k 0:HTTPS endpoint|3:KMS encryption for data at rest
+w 1:code needed|2:code needed|4:S3 only
+e Kinesis security, no code → HTTPS in flight + SSE-KMS at rest
+
+@T6Q39
+t s:CloudFormation templates|r:save your templates on the cloud
+k 1:S3
+w 0:block storage|2:container images|3:file system
+e Store CFN templates → S3

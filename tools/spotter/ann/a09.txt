@@ -1,0 +1,155 @@
+@T4Q40
+t r:millions of connections|r:capturing the user’s source IP address and source port|c:without the use of X-Forwarded-For
+k 2:Network Load Balancer
+w 0:legacy, uses XFF|1:needs XFF|3:too generic
+e Preserve client IP without XFF / millions of connections → NLB
+
+@T4Q41
+t r:encrypted to prevent exposing values as clear text|r:decryption events be audited|r:API calls to be simple
+k 1:SecureString|2:CloudTrail
+w 0:plain text|3:no such thing|4:SecureString already does it in one call
+e Encrypted config + audited decrypt → SecureString + CloudTrail
+
+@T4Q42
+t c:cron job to poll for any new orders|r:message queues|r:reliable way|r:reduce costs and improve performance
+k 1:SNS) to push notifications / SQS) queues to receive these messages
+w 0:SQS can't poll a system|2:no durable buffer|3:Firehose is delivery to stores
+e Replace polling + reliable fan-out → SNS → SQS queues
+
+@T4Q43
+t s:Linux-based EC2 instances|s:log files|s:Kinesis Data Streams (KDS)|r:most optimal way
+k 3:Kinesis Agent
+w 0:DIY|1:DIY code|2:library needs code
+e Ship log files to Kinesis → Kinesis Agent
+
+@T4Q44
+t r:scale your Auto Scaling group based on the number of requests per minute|s:MySQL databases on EC2
+k 0:CloudWatch custom metric
+w 1:no request metric|2:no ELB in this path|3:storage
+e Scale on an app metric AWS doesn't have → custom metric + alarm
+
+@T4Q45
+t r:saved and then made available to all instances in an Auto Scaling group|c:local directory on the server
+k 2:Amazon S3
+w 0:snapshot is point-in-time|1:fragile DIY sync|3:ephemeral
+e Shared uploads across ASG → S3 (or EFS)
+
+@T4Q46
+t s:Code Build|s:ProjectArtifacts
+k 1:CodeBuild permissions to upload the build output to your Amazon S3 bucket
+w 0:not needed|2:artifacts go to S3|3:CodeCommit doesn't build
+e CodeBuild artifacts → S3; CodeBuild role needs write
+
+@T4Q47
+t r:run order of the hooks for in-place deployments|s:CodeDeploy
+k 0:Application Stop -> Before Install -> Application Start -> ValidateService
+w 1:stop comes first|2:stop comes first|3:validate is last
+e In-place hook order → Stop → BeforeInstall → AfterInstall → Start → Validate
+
+@T4Q48
+t r:geospatial capabilities to the cache layer|r:query capabilities|r:horizontally scale|s:Amazon RDS
+k 1:cluster mode enabled
+w 0:can't scale out writes|2:DAX lacks geospatial|3:not a data cache
+e Geospatial + scale-out cache → Redis cluster mode enabled
+
+@T4Q49
+t r:event-driven processing anytime data is modified or deleted|s:Lambda for processing stream events
+k 1:DynamoDB
+w 0:no native stream to Lambda|2:not a database|3:no change streams
+e Item changes trigger Lambda → DynamoDB Streams
+
+@T4Q50
+t c:cost of using Amazon SQS has gone up|c:receiving empty responses
+k 3:LongPolling
+w 0:not related|1:not related|2:costs more
+e Empty receives drive SQS bill → long polling
+
+@T4Q51
+t c:10 shards|c:send 3 MB per second|s:ProvisionedThroughputExceededException
+k 2:partition key that you have selected isn't distributed enough
+w 0:not the cause|1:fewer would be worse|3:retention doesn't throttle
+e Throttling well under total capacity → hot shard; better partition key
+
+@T4Q52
+t s:SSE-KMS|c:permission errors|r:Which of the following headers
+k 1:'aws:kms'
+w 0:that's SSE-S3|2:invalid|3:invalid
+e SSE-KMS header → aws:kms
+
+@T4Q53
+t s:Amazon Simple Queue Service (SQS)|c:20 KiB to 200 KiB
+k 1:1024 KiB
+w 0:limit is higher|2:limit now 1 MiB|3:limit is higher
+e SQS max message size → 1 MiB now (was 256 KB)
+
+@T4Q54
+t s:smart.com/api|s:smart.com/mobile|s:api.smart.com and mobile.smart.com
+k 0:Path based|1:Host based
+w 2:not discussed|3:not discussed|4:not an ALB rule
+e /path → path-based; sub.domain → host-based
+
+@T4Q55
+t s:`Scan`|c:25 GB table|c:no possibility of creating indexes|r:as fast as possible
+k 1:parallel scans
+w 0:filters after reading|2:needs key/index|3:trims attributes, not time
+e Faster big Scan → parallel scan
+
+@T4Q56
+t s:Lambda function|s:mysqlclient.connect()|r:improve the execution time
+k 2:database connection out of the handler
+w 0:not the bottleneck|1:not the bottleneck|3:not the bottleneck
+e Lambda reconnects every call → move connection init outside handler
+
+@T4Q57
+t s:Application Load Balancer (ALB)|r:characteristics of the ALB can be identified as correct
+k 2:Instance, IP and Lambda|4:can not specify publicly routable IP
+w 0:primary private IP only|1:no Hostname type|3:IP targets can be any private IP
+e ALB targets → instance, IP (private), Lambda
+
+@T4Q58
+t r:postpone the delivery of any new messages|c:at least 10 seconds|s:SQS
+k 3:DelaySeconds
+w 0:after receive, not delivery|1:receive wait|2:queue does it natively
+e Delay new SQS messages → DelaySeconds
+
+@T4Q59
+t r:invalidate caching for the API clients to get the most recent responses|s:API Gateway
+k 2:Cache-Control: max-age=0
+w 0:not a header|1:not a param|3:not a param
+e Bypass API Gateway cache → Cache-Control: max-age=0
+
+@T4Q60
+t r:read-only access to an Amazon DynamoDB table|r:best-practice|s:EC2 instances
+k 2:IAM role with an AmazonDynamoDBReadOnlyAccess policy
+w 0:long-lived keys in code|1:way too much access|3:never use root
+e EC2 least privilege → role with read-only policy
+
+@T4Q61
+t s:static content from an Amazon Simple Storage Service (Amazon S3) bucket|s:dynamic content from an application load balancer|r:latency should be minimized
+k 3:CloudFront with multiple origins
+w 0:origin groups are failover|1:needless code|2:no caching
+e S3 + ALB behind one CDN → CloudFront multiple origins + behaviors
+
+@T4Q62
+t c:'Error: Memory Size: 10,240 MB Max Memory Used'
+k 1:ran out of RAM
+w 0:would fail earlier|2:deploy-time error|3:deploy-time error
+e Max Memory Used = Memory Size → out of memory
+
+@T4Q63
+t c:You are not authorized to perform this operation|r:decode the message|s:Encoded authorization failure message
+k 0:STS decode-authorization-message
+w 1:no such tool|2:not in KMS|3:not in IAM
+e Decode auth failure message → sts decode-authorization-message
+
+@T4Q64
+t c:deployment to T2 instances succeed|c:authorization exceptions|s:API calls to Amazon S3
+k 3:EC2 instance role
+w 0:insecure|1:not a thing|2:service role is for CodeDeploy, not app
+e App on EC2 gets AccessDenied after deploy → fix instance role, not CodeDeploy role
+
+@T4Q65
+t c:do not want to store AWS secret and access keys onto the mobile devices|r:different identity per mobile device|s:DynamoDB
+k 3:Cognito Identity Pools
+w 0:JWTs, not AWS creds|1:sync only|2:static users
+e Mobile → AWS services with temp creds → Cognito identity pool

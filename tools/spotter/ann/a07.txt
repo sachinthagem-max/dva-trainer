@@ -1,0 +1,155 @@
+@T3Q53
+t r:decouple components that take a long time|s:Amazon Simple Queue Service (SQS)|s:Elastic Beanstalk
+k 1:Dedicated worker environment
+w 0:web tier, not queue workers|2:no such type|3:web tier
+e Long-running background jobs off SQS in EB → worker environment
+
+@T3Q54
+t r:serverless architecture|r:simplest and the least effort|s:Docker containers
+k 2:ECS) on Fargate
+w 0:not serverless containers|1:Kubernetes = more effort|3:you manage EC2
+e Serverless containers, simplest → ECS on Fargate
+
+@T3Q55
+t s:access token|r:encrypted both at rest and in transit|r:accessible from other AWS accounts|r:minimizing management overhead
+k 1:Secrets Manager / resource-based policy for the secret
+w 0:Parameter Store has no resource policies for cross-account|2:DIY in DynamoDB|3:DIY in S3
+e Secret shared cross-account → Secrets Manager + resource policy + CMK
+
+@T3Q56
+t c:minimum capacity of 1|c:entire Availability Zone went down|r:remains highly available
+k 1:minimum instance capacity of the Auto Scaling Group to 2
+w 0:metric doesn't fix AZ loss|2:no such feature|3:database, not app tier
+e HA across AZs → min capacity ≥ 2
+
+@T3Q57
+t r:several tasks to be done in parallel|r:decision steps|s:Lambda functions
+k 0:Step Functions state machines
+w 1:activities are for workers outside AWS|2:ETL|3:batch jobs
+e Parallel + choice steps over Lambdas → Step Functions state machine
+
+@T3Q58
+t r:highly reliable fully-managed caching layer|c:cache content regeneration is a costly activity|s:RDS
+k 1:Redis in Cluster Mode
+w 0:no replication/persistence|2:not managed|3:data warehouse
+e Cache must survive failures → ElastiCache Redis (replication); Memcached = simple, volatile
+
+@T3Q59
+t r:auto-scale based on the metric of 'average RAM usage'
+k 2:custom metric / PutMetricData
+w 0:rewrite, irrelevant|1:RAM isn't an EC2 metric|3:no such API
+e Scale on memory → custom metric (CloudWatch agent / PutMetricData)
+
+@T3Q60
+t r:rely on CloudFormation to provision resources
+k 0:Elastic Beanstalk|1:Serverless Application Model
+w 2:doesn't use CFN|3:doesn't use CFN|4:doesn't use CFN
+e Built on CloudFormation → Elastic Beanstalk, SAM (and CDK)
+
+@T3Q61
+t r:reuse of execution context|s:Lambda|s:S3
+k 2:out of your function handler
+w 0:speed, not reuse|1:tracing|3:config only
+e Lambda execution-context reuse → init SDK clients outside the handler
+
+@T3Q62
+t r:control access to data stored on Amazon S3
+k 0:Query String Authentication, Access Control Lists|2:Bucket policies, Identity and Access Management (IAM) policies
+w 1:boundaries cap identities, not S3|3:RDS feature|4:boundary isn't access control on S3
+e S3 access control → IAM policies, bucket policies, ACLs, query-string auth (pre-signed)
+
+@T3Q63
+t r:compute-heavy workflows|c:performance lag|s:Lambda functions
+k 2:memory
+w 0:cold starts only|1:doesn't add compute|3:caps concurrency
+e Compute-heavy Lambda → more memory
+
+@T3Q64
+t c:256 KB message size limit|r:accept messages of a larger size
+k 0:SQS Extended Client
+w 1:S3 feature|2:not guaranteed under limit|3:limit is hard
+e SQS > 256 KB → Extended Client (payload in S3)
+
+@T3Q65
+t c:terminated a container instance|c:continues to appear as a resource in the ECS cluster
+k 2:STOPPED state
+w 0:CLI choice isn't it|1:not related|3:running terminate deregisters
+e ECS instance lingers after terminate → it was STOPPED; deregister it
+
+@T4Q1
+t s:IAM policy grants his account permission for the `ReceiveMessage`|s:SQS policy gives his account permission for the `SendMessage`
+k 0:denies the user access to all actions / override|4:can send a `ReceiveMessage` request
+w 1:SQS policy allows Send|2:one explicit deny is enough|3:both can be combined
+e IAM + resource policy → union of allows; any explicit deny wins
+
+@T4Q2
+t s:"Effect": "Deny"|s:EXAMPLE-BUCKET/private*|s:"s3:PutObject", "s3:GetObject"
+k 3:except the objects that start with `private`
+w 0:it's one bucket, objects prefix|1:Deny blocks private*|2:it's allow, not deny
+e Deny on prefix + Allow on bucket → access to all except that prefix
+
+@T4Q3
+t c:10 million records|r:deleted then re-loaded|r:minimal costs|s:DynamoDB
+k 3:Delete then re-create the table
+w 0:costs WCUs for every item|1:no such API|2:no such API, still costly
+e Wipe whole DynamoDB table cheaply → drop and recreate
+
+@T4Q4
+t s:CloudWatch Logs|c:created 3 months ago|r:encrypt the log data using an AWS KMS customer master key
+k 3:`associate-kms-key`
+w 0:console can't do it|1:group already exists|2:read-only
+e Encrypt existing log group → associate-kms-key
+
+@T4Q5
+t s:`console.log(JSON.stringify(this.event))`|r:logs stored in an Amazon Simple Storage Service (S3) bucket
+k 0:CloudWatch integration feature with S3
+w 1:not to S3|2:not to S3|3:not to S3
+e CloudWatch Logs → S3 → export to S3
+
+@T4Q6
+t r:self-populates the AWS Region variable|r:MOST operationally efficient
+k 1:AWS::Region pseudo parameter
+w 0:needless Lambda|2:manual input|3:needless mapping
+e Current region in CFN → AWS::Region
+
+@T4Q7
+t s:CodeDeploy|s:automatic rollbacks|c:deployment of the new version fails
+k 2:new deployment of the last known working version / new deployment ID
+w 0:CodePipeline doesn't do this|1:CodeDeploy doesn't use Route 53|3:no snapshots
+e CodeDeploy rollback → redeploys last good revision as a new deployment ID
+
+@T4Q8
+t r:incremental deployment of your new application versions and replaces existing versions|r:Auto Scaling group is used to perform a deployment|s:CodeDeploy agents
+k 2:Blue/green|3:In-place
+w 0:DR strategy|1:DR strategy|4:not a CodeDeploy type
+e CodeDeploy types → in-place (same instances) or blue/green (new ASG)
+
+@T4Q9
+t c:resolve Java dependencies from external Ivy repositories which take a long time|r:speed this process up|s:CodeBuild
+k 1:Cache dependencies on S3
+w 0:bloats repo|2:CodeBuild is managed|3:not feasible
+e Slow CodeBuild dependency download → cache in S3 (or local cache)
+
+@T4Q10
+t r:encrypted using SSE-S3 at the time of upload
+k 0:'AES256'
+w 1:invalid value|2:invalid value|3:that's SSE-KMS
+e SSE-S3 header → AES256 (aws:kms = SSE-KMS)
+
+@T4Q11
+t r:as soon as the vendor uploads a new file into an Amazon S3 bucket|s:DynamoDB
+k 0:S3 event to invoke a Lambda function
+w 1:not immediate|2:EventBridge doesn't write to DynamoDB itself|3:polling
+e On S3 upload do X → S3 event notification → Lambda
+
+@T4Q12
+t r:as soon as there are any changes to the source code|r:trigger the deployment
+k 1:CodeCommit repository and start AWS CodePipeline whenever a change is pushed|3:S3 bucket and start AWS CodePipeline whenever a file in the S3 bucket is updated
+w 0:polling is not immediate|2:EFS isn't a source|4:EBS isn't a source
+e CodePipeline sources → CodeCommit, S3, GitHub, ECR, event-triggered
+
+@T4Q13
+t r:16 eventually consistent reads per second of 12 KB
+k 3:24
+w 0:wrong math|1:wrong math|2:that's strong consistency
+e RCU: 12 KB = 3 units ×16 = 48 strong; eventual halves → 24

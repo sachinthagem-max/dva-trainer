@@ -4,7 +4,7 @@
    private per-user storage and merged across devices. */
 (function(){
 "use strict";
-var KEYS=["dva-palace-v1","dva-exam-v1","dva-site-log","dva-site-prefs"];
+var KEYS=["dva-palace-v1","dva-exam-v1","dva-spotter-v1","dva-site-log","dva-site-prefs"];
 var META="dva-sync-meta";
 var LS=null;try{LS=window.localStorage;LS.getItem("x")}catch(e){LS=null}
 var origSet=LS?Storage.prototype.setItem:null;
@@ -105,11 +105,12 @@ function decks(){
  var p=parse(get("dva-palace-v1"))||{},tn=todayNum(),m=0,l=0,due=0,n=0,days={};
  if(isObj(p.c))for(var id in p.c){var e=p.c[id];if(!isObj(e)||!(e.b>0))continue;n++;if(e.b>=4)m++;else l++;if(e.due<=tn)due++}
  if(isObj(p.log))for(var k in p.log)days[numKey(+k)]=p.log[k];
- return{palace:{days:days,seen:n,mastered:m,learning:l,due:due},exam:examStats(parse(get("dva-exam-v1"))||{})};
+ var sp=parse(get("dva-spotter-v1"))||{};
+ return{palace:{days:days,seen:n,mastered:m,learning:l,due:due},exam:examStats(parse(get("dva-exam-v1"))||{}),spotter:{days:isObj(sp.days)?sp.days:{}}};
 }
 function activity(){
  var D=decks(),out={};
- ["palace","exam"].forEach(function(s){var days=D[s].days;for(var k in days){var n=+days[k]||0;if(n>0){out[k]=out[k]||{total:0};out[k][s]=(out[k][s]||0)+n;out[k].total+=n}}});
+ ["palace","exam","spotter"].forEach(function(s){var days=D[s].days;for(var k in days){var n=+days[k]||0;if(n>0){out[k]=out[k]||{total:0};out[k][s]=(out[k][s]||0)+n;out[k].total+=n}}});
  return out;
 }
 function streaks(act){
@@ -221,7 +222,7 @@ var css=".dva-nav{font:500 14px/1.3 Inter,system-ui,sans-serif;background:light-
 ".dva-banner{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#0d0f1a;color:#fff;border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;font:14px Inter,system-ui,sans-serif;box-shadow:0 6px 24px #0005;max-width:calc(100vw - 24px)}"+
 ".dva-banner button{min-height:40px;border-radius:8px;border:0;padding:0 14px;font:600 14px Inter,sans-serif;cursor:pointer;background:#ffe14d;color:#0d0f1a}.dva-banner button.x{background:transparent;color:#fff}"+
 "@media(max-width:640px){.dva-nav .st .sy{display:none}}";
-var LINKS=[["home","index.html","Home"],["palace","palace.html","Memory palace"],["guide","guide.html","80/20 guide"],["gaps","gaps.html","Gap analysis"],["exam","exam.html","Exam mode"]];
+var LINKS=[["home","index.html","Home"],["palace","palace.html","Memory palace"],["guide","guide.html","80/20 guide"],["gaps","gaps.html","Gap analysis"],["spotter","spotter.html","Keyword spotter"],["exam","exam.html","Exam mode"]];
 var FLAME='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9.5z" fill="#ffb02e"/><path d="M12 13c1 1.5 2 2.3 2 3.6a2 2 0 0 1-4 0c0-1.2.9-2.1 2-3.6z" fill="#ffe14d"/></svg>';
 var navEl=null;
 function statusText(){return{none:"Progress can't be saved here",local:"Saved in this browser",connecting:"Connecting…",syncing:"Saving to your account…",synced:"Saved to your account",error:"Sync paused, saved in this browser"}[SYNC.state]||""}

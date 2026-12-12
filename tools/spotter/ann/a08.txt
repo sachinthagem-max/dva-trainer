@@ -1,0 +1,155 @@
+@T4Q14
+t r:enforcing end-to-end connections using HTTPS|s:CloudFront
+k 2:Between clients and CloudFront as well as between CloudFront and backend
+w 0:HTTPS is supported|1:viewer side too|3:origin side too
+e CloudFront end-to-end HTTPS → viewer protocol policy + origin protocol policy
+
+@T4Q15
+t r:monitored for error rates|r:possibility of creating alarms|s:Node.Js
+k 1:CloudWatch Alarms|2:CloudWatch Metrics
+w 0:API audit|3:tracing|4:config management
+e Error rates + alarms → CloudWatch metrics + alarms
+
+@T4Q16
+t s:Application Load Balancer (ALB)|c:heavily dependent on static assets|c:single AWS Region|r:faster performance for students worldwide|r:least operational effort
+k 3:CloudFront distribution with the ALB as the origin
+w 0:upload speed, app changes|1:multi-Region = big ops|2:no caching of static assets
+e Global speed for static-heavy web app → CloudFront in front of ALB
+
+@T4Q17
+t s:blue/green deployment|c:requires the users to log in after every new deployment
+k 3:ElastiCache to maintain user sessions
+w 0:not an AWS pattern|1:avoids, doesn't fix|2:new ALB, stickiness lost
+e Sessions survive new instances → external session store (ElastiCache/DynamoDB)
+
+@T4Q18
+t s:ElastiCache for Redis|r:options are correct
+k 0:cannot manually promote|4:same region
+w 1:both async|2:no replicas = data loss|3:replicas scale reads, not writes
+e Redis facts → async replication; replicas = reads; cluster mode = no manual promotion; one Region
+
+@T4Q19
+t r:upload files to Amazon S3 and generate S3 Signed URL|s:EC2 instances
+k 3:IAM Role for EC2
+w 0:provisions, not perms|1:not perms|2:stores long-lived keys
+e EC2 needs AWS access → IAM role
+
+@T4Q20
+t r:seamless ability to return to older versions|r:LEAST operational overhead|s:Lambda
+k 2:alias
+w 0:more setup|1:Route 53 can't target versions|3:layers share code
+e Easy Lambda rollback → alias pointing to versions
+
+@T4Q21
+t s:AppSpec file|r:correct order of lifecycle events
+k 1:DownloadBundle => BeforeInstall => ApplicationStart => ValidateService
+w 0:download comes first|2:validate is last|3:validate is last
+e CodeDeploy order → Stop → Download → BeforeInstall → Install → AfterInstall → Start → Validate
+
+@T4Q22
+t s:SQS|r:store data in encrypted queues|r:without making changes to the existing code
+k 2:SQS KMS encryption
+w 0:code change|1:not for queues|3:transit only
+e Encrypt SQS at rest, no code → SSE-SQS/SSE-KMS on the queue
+
+@T4Q23
+t c:separate S3 bucket|c:can view the videos on the browser|c:can't play the videos while visiting the main website
+k 0:CORS
+w 1:not the cause|2:direct access works|3:direct access works
+e Works direct, fails embedded from another bucket → CORS
+
+@T4Q24
+t r:pushes identical notifications|r:re-processed at a later stage|r:scale transparently|r:most cost-efficient
+k 0:SNS + SQS
+w 1:shard provisioning|2:no retry buffer for EC2 workers|3:SES is email
+e Fan-out + durable retry for workers → SNS + SQS
+
+@T4Q25
+t r:output value of this subnet has to be used in another stack|s:CloudFormation
+k 2:'Export' field in the Output section
+w 0:that's the consumer side|1:macros|3:not a real field
+e Share values between stacks → Outputs Export (consume with ImportValue)
+
+@T4Q26
+t c:allow inbound traffic on port 80|c:users are still unable to connect|s:Network ACL
+k 0:outbound traffic on ports 1024 - 65535
+w 1:Linux-only range|2:Windows-old range|3:SG is stateful
+e NACL inbound OK but no response → NACL outbound 1024-65535
+
+@T4Q27
+t r:query your data by the primary key and an alternate key|c:must be added when first creating tables
+k 3:LSI
+w 0:inefficient|1:not needed|2:GSI can be added later
+e Same PK, alternate sort key, only at create → LSI
+
+@T4Q28
+t s:CodeCommit|r:over HTTPS
+k 0:Git credentials generated from IAM
+w 1:GitHub creds don't work|2:for SDK/helper, not plain HTTPS Git|3:not a Git auth method
+e CodeCommit over HTTPS → IAM-generated Git credentials
+
+@T4Q29
+t r:generates an event and will need to trigger AWS Lambda|c:does not have direct integration
+k 1:EventBridge rules
+w 0:no|2:polling|3:no such feature
+e AWS state change → Lambda (no direct trigger) → EventBridge rule
+
+@T4Q30
+t r:collect system memory metrics|r:using a script|s:Linux OS
+k 3:cron job / Custom metric
+w 0:no RAM in metadata|1:tracing|2:no RAM metric by default
+e EC2 memory metrics → custom metric (agent/script)
+
+@T4Q31
+t c:hardcoded IAM access key and secret access key|r:temporary credentials
+k 3:IAM Instance Role
+w 0:still long-lived keys|1:worse|2:still long-lived keys
+e Replace hard-coded keys on EC2 → instance role (temp creds)
+
+@T4Q32
+t r:encryption at rest|r:rotated at least annually|r:easiest way
+k 0:KMS with automatic key rotation
+w 1:no auto rotation in SSE-C|2:more work|3:imported keys can't auto-rotate; DIY
+e Yearly key rotation, easiest → KMS customer-managed key with auto-rotation
+
+@T4Q33
+t s:CodeCommit|r:encrypted in transit and at rest
+k 0:automatically encrypted at rest
+w 1:unnecessary|2:unnecessary|3:already on
+e CodeCommit encryption → automatic at rest; HTTPS/SSH in transit
+
+@T4Q34
+t r:deploy quickly|c:not concerned about downtime|s:Elastic Beanstalk
+k 1:All at once
+w 0:slower|2:slowest|3:slower
+e Fastest EB deploy, downtime OK → All at once
+
+@T4Q35
+t s:RDS for MySQL|r:caching frequently accessed data|r:sort or rank the cached datasets|c:PHI stays encrypted at all times
+k 1:ElastiCache for Redis
+w 0:Memcached lacks sorted sets and encryption|2:DAX is DynamoDB only|3:instance store isn't a cache service
+e Cache with sorting/ranking → Redis (sorted sets)
+
+@T4Q36
+t r:request get rejected if the connection is not using HTTPS
+k 0:SSE-C
+w 1:HTTP allowed|2:HTTP allowed|3:client-side
+e HTTPS mandatory → SSE-C (you send the key)
+
+@T4Q37
+t r:multiple versions of the application can run|s:AWS Elastic Beanstalk|r:development, testing, and another version for load testing
+k 0:dev environment with a single instance and a 'load test' environment
+w 1:over-engineered|2:not EB way|3:false
+e Different EB purposes → separate environments per stage
+
+@T4Q38
+t s:AWS account A has the SQS queue|r:account B has to be given access|r:cross-account access
+k 1:account B administrator delegates the permission to assume the role|3:account A administrator creates an IAM role and attaches a permissions policy|5:identifies account B as the principal
+w 0:B's users need it|2:role is in A|4:account isn't a service principal
+e Cross-account role → A creates role + permissions + trust B; B lets its users assume
+
+@T4Q39
+t r:upload AWS Lambda functions and AWS CloudFormation templates|s:AWS CLI
+k 3:`cloudformation package` and `cloudformation deploy`
+w 0:upload isn't a command|1:zip isn't a command|2:zip isn't a command
+e Upload local artifacts and deploy → cloudformation package + deploy
