@@ -138,7 +138,7 @@ footer{max-width:1240px;margin:0 auto;padding:10px max(4vw,16px) 40px;font-size:
  </div>
  <section id="viewP" role="tabpanel" aria-labelledby="tabP">
   <div class="bar">
-   <div class="seg" role="group" aria-label="Mode"><button id="mSpot" aria-pressed="true" title="Hide highlights until you reveal (M)">Spot</button><button id="mStudy" aria-pressed="false" title="Show every highlight (M)">Study</button></div>
+   <div class="seg" role="group" aria-label="Mode"><button id="mStudy" aria-pressed="true" title="Show every highlight (M)">Study: show highlights</button><button id="mSpot" aria-pressed="false" title="Hide highlights until you reveal (M)">Spot: hide until I reveal</button></div>
    <div class="grp" id="fDom"><b>Domain</b></div>
    <div class="grp" id="fTest"><b>Test</b></div>
   </div>
@@ -167,10 +167,10 @@ footer{max-width:1240px;margin:0 auto;padding:10px max(4vw,16px) 40px;font-size:
 const DATA=/*DATA*/null;
 DVA.boot(function(){
 const $=id=>document.getElementById(id);
-const KEY="dva-spotter-v1",PKEY="dva-spotter-ui";
+const KEY="dva-spotter-v1",PKEY="dva-spotter-ui2";
 const DN={DEV:"Development",SEC:"Security",DEP:"Deployment",TRO:"Troubleshooting"};
 const KN={r:"Requirement",c:"Constraint",s:"Service hint"};
-let Q=[],QI={},ST=load(),UI=Object.assign({mode:"spot",dom:"",test:"",stat:"all",q:"",shuf:false,pat:-1,cur:""},loadUI());
+let Q=[],QI={},ST=load(),UI=Object.assign({mode:"study",dom:"",test:"",stat:"all",q:"",shuf:false,pat:-1,cur:""},loadUI());
 let list=[],picks=new Set(),chosen=new Set(),revealed=false;
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.cards)return o}catch(e){}return{v:1,cards:{},days:{}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
@@ -246,7 +246,7 @@ function renderCard(){
  const study=UI.mode==="study",show=study||revealed;const multi=q.a.length>1;
  el.className=study?"":"spot";
  let h='<article class="qcard"><div class="qhead"><div><span class="id">'+id.replace(/^T(\d)Q(\d+)$/,"Test $1 · Q$2")+'</span> <span class="tag">'+DN[q.d]+"</span>"+(multi?' <span class="tag">Select '+q.a.length+"</span>":"")+'</div><span class="muted small">'+(pos+1)+" of "+list.length+"</span></div>";
- if(!study&&!revealed)h+='<p class="qhint">Tap the words that point to the answer, pick '+(multi?q.a.length+" options":"an option")+", then reveal.</p>";
+ if(!study&&!revealed)h+='<p class="qhint"><b>Highlights are hidden in Spot mode.</b> Tap the words that point to the answer, pick '+(multi?q.a.length+" options":"an option")+', then press Reveal. Switch to <b>Study</b> at the top to see every highlight straight away.</p>';
  h+='<p class="stem" id="stem">'+stemHTML(q,a,show)+"</p>";
  h+='<ol class="opts">'+q.o.map((o,i)=>{const right=q.a.includes(i);let cl="opt";if(show){cl+=right?" right":(chosen.has(i)?" wrong":" lose")}
   return"<li>"+(show?'<div class="'+cl+'">':'<button class="'+cl+'" data-i="'+i+'" aria-pressed="'+chosen.has(i)+'">')+optHTML(q,a,i,show)+(show?"</div>":"</button>")+"</li>"}).join("")+"</ol>";
