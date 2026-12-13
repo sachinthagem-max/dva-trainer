@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DVA-C03 answer-catching playbook</title>
+<meta name="claude:search" content="Answer-catching playbook for the AWS Certified Developer Associate (DVA-C03) exam, measured on 390 practice questions: a trigger-to-answer rules table with how often each keyword appears and how reliably it picks the right option, elimination rules, tie-breakers between look-alike services, a four-step reading method worked through on ten real questions, traps where the obvious trigger was wrong, a drill mode that hides the options and saves weak triggers, and a printable one-page cheat sheet of the top 50 rules.">
+<meta name="dva-page" content="playbook" data-keys="dva-playbook-v1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="site.js"></script>
+<style>
+/* VOICE: an exam coach's playbook: short rules, hard numbers, no fluff.
+   IDEA: a betting form guide for trigger words: every rule shows its record on your own 390 questions.
+   COLOUR: same paper/ink/indigo as the hub; green = rule held, red = rule failed (trap), amber = narrowed to two. */
+:root{color-scheme:light dark;--paper:light-dark(#ffffff,#10121c);--ink:light-dark(#0d0f1a,#e9eaf2);--muted:light-dark(#5a5e72,#a3a7bb);--line:light-dark(#e1e2ea,#2b2e3e);--soft:light-dark(#f5f5fa,#171a27);--indigo:#3a1fd1;--indigo-ink:light-dark(#3a1fd1,#b3a8ff);--indigo-bg:light-dark(#ebe7ff,#251d5c);--red:light-dark(#d1221a,#ff6e64);--red-bg:light-dark(#fdeceb,#3a1614);--ok:light-dark(#11743a,#5cd18a);--ok-bg:light-dark(#e8f6ee,#123222);--amber:light-dark(#9a5a00,#ffbe55);--amber-bg:light-dark(#fff3d6,#3a2a0c);
+--tr:light-dark(#dcd5ff,#3b2f8f);--tr-l:light-dark(#3a1fd1,#b3a8ff);--tc:light-dark(#ffe7a8,#5a4210);--tc-l:light-dark(#b06a00,#ffbe55);--ts:light-dark(#c8f0ea,#11433d);--ts-l:light-dark(#0f766e,#5fd6c6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;text-wrap:balance;margin:0}
+h2{font-size:24px;margin:26px 0 6px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--indigo-ink);outline-offset:2px}
+code{font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--soft);border-radius:4px;padding:0 3px}
+.band{background:var(--indigo);color:#fff;padding:24px max(4vw,16px) 22px}
+.band h1{font-size:clamp(30px,4.4vw,44px);line-height:1.05}
+.band p{margin:6px 0 0;opacity:.92;max-width:80ch}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--paper);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+.chip{min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--soft);font-size:14px;font-weight:500;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.muted{color:var(--muted)}.small{font-size:14px}
+.tabs{display:flex;gap:4px;padding-top:18px;border-bottom:2px solid var(--ink);overflow-x:auto;scrollbar-width:thin}
+.tab{border:0;background:none;padding:10px 14px;font:600 16px "Space Grotesk",Inter,sans-serif;cursor:pointer;border-radius:10px 10px 0 0;color:var(--muted);white-space:nowrap}
+.tab[aria-selected=true]{background:var(--ink);color:var(--paper)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:14px 0 4px}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.grp>b{font-size:12px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-right:2px}
+input[type=search],input[type=text]{min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--paper)}
+input[type=search]{width:240px}
+select{min-height:40px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;background:var(--paper)}
+.lead{max-width:84ch;margin:14px 0 0}
+.kpis{display:flex;flex-wrap:wrap;gap:10px 26px;margin:14px 0 4px;font-size:14px;color:var(--muted)}
+.kpis b{display:block;font:700 26px/1.1 "Space Grotesk",sans-serif;color:var(--ink)}
+/* rules table */
+table{border-collapse:collapse;width:100%}
+.rt{margin:10px 0 30px;font-size:15px}
+.rt th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:8px 8px;border-bottom:2px solid var(--ink);white-space:nowrap}
+.rt th button{border:0;background:none;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer;padding:0}
+.rt th button[aria-sort]::after{content:" ↓"}
+.rt td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.rt tr.row{cursor:pointer}
+.rt tr.row:hover td{background:var(--soft)}
+.rt .tg{font-weight:600}
+.rt .an{font-weight:600;color:var(--indigo-ink)}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.relc{min-width:130px}
+.rel{display:flex;align-items:center;gap:8px}
+.rel i{flex:1;height:8px;border-radius:4px;background:var(--line);position:relative;overflow:hidden;min-width:50px}
+.rel i b{position:absolute;inset:0 auto 0 0;background:var(--ok);border-radius:4px}
+.rel.mid i b{background:var(--amber)}.rel.low i b{background:var(--red)}
+.rel span{font:600 14px "Space Grotesk",sans-serif;min-width:40px;text-align:right}
+.thin{font-size:12px;color:var(--muted)}
+.gtag{font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.detail td{background:var(--soft);padding:12px 14px 16px}
+.detail .tip{font-weight:600;margin:0 0 8px}
+.qids{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.qids button{border:1.5px solid var(--line);background:var(--paper);border-radius:8px;min-height:34px;padding:0 9px;font:600 13px Inter,sans-serif;cursor:pointer}
+.qids button.h{border-color:var(--ok);color:var(--ok)}
+.qids button.n{border-color:var(--amber);color:var(--amber)}
+.qids button.x{border-color:var(--red);color:var(--red)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted)}
+.leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:2px solid var(--c)}
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;margin:12px 0 30px}
+.card{border:1.5px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card h3{font-size:18px}
+.card .why{margin:0}
+.stat{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--muted)}
+.stat b{color:var(--ink);font:700 18px "Space Grotesk",sans-serif;margin-right:3px}
+.duel{display:flex;height:26px;border-radius:8px;overflow:hidden;font:600 12px/26px Inter,sans-serif;color:#fff;background:var(--line)}
+.duel i{font-style:normal;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.duel .a{background:var(--indigo)}.duel .b{background:#0f766e}.duel .o{background:var(--muted)}
+.principles{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin:12px 0 10px;padding:0;list-style:none;counter-reset:p}
+.principles li{border-left:5px solid var(--indigo);background:var(--indigo-bg);border-radius:0 12px 12px 0;padding:12px 14px;counter-increment:p}
+.principles li b{display:block;font-family:"Space Grotesk",sans-serif;font-size:17px}
+.principles li b::before{content:counter(p) ". ";color:var(--indigo-ink)}
+.order{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 4px;font-weight:600}
+.order span{background:var(--soft);border:1.5px solid var(--line);border-radius:10px;padding:6px 10px}
+.order i{font-style:normal;color:var(--muted)}
+/* method */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0 6px;padding:0;list-style:none}
+.steps li{border:1.5px solid var(--ink);border-radius:14px;padding:14px}
+.steps li b{display:block;font:700 18px "Space Grotesk",sans-serif}
+.steps li b span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--indigo);color:#fff;margin-right:8px;font-size:15px}
+.wk{border:1.5px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.wk .hd{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.wk .hd b{font:700 19px "Space Grotesk",sans-serif}
+.stem{white-space:pre-wrap;line-height:1.65;overflow-wrap:anywhere;margin:0 0 10px}
+.stem .last{background:var(--indigo-bg);box-shadow:inset 0 -2px var(--indigo-ink);border-radius:3px}
+.stem .tr{background:var(--tr);box-shadow:inset 0 -2px var(--tr-l);border-radius:3px}
+.stem .tc{background:var(--tc);box-shadow:inset 0 -2px var(--tc-l);border-radius:3px}
+.stem .ts{background:var(--ts);box-shadow:inset 0 -2px var(--ts-l);border-radius:3px}
+.wstep{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;margin:10px 0}
+.wstep>span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--indigo);color:#fff;font:700 15px "Space Grotesk",sans-serif}
+.wstep.off>span{background:var(--line);color:var(--muted)}
+.wstep p{margin:4px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips span{font-size:13px;border-radius:6px;padding:2px 8px;background:var(--tc)}
+.chips span.s{background:var(--ts)}
+.opts{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.opts li{border:1.5px solid var(--line);border-radius:10px;padding:9px 12px 9px 40px;position:relative;line-height:1.45;overflow-wrap:anywhere}
+.opts li .n{position:absolute;left:10px;top:9px;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--muted);font:600 12px/17px Inter,sans-serif;text-align:center;color:var(--muted)}
+.opts li.dead{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px;color:var(--muted)}
+.opts li.dead em{display:block;text-decoration:none;font-style:normal;font-size:13px;font-weight:600;color:var(--red)}
+.opts li.right{border-color:var(--ok);background:var(--ok-bg)}
+.opts li.right .n{background:var(--ok);border-color:var(--ok);color:#fff}
+.opts li.wrong{border-color:var(--red);background:var(--red-bg)}
+.opts li em.w{display:block;font-style:normal;font-size:13px;font-weight:600;color:var(--red)}
+.opts li.right em.w{color:var(--ok)}
+.opts pre{margin:0;white-space:pre-wrap;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace}
+.rulebox{border-left:5px solid var(--indigo);background:var(--indigo-bg);border-radius:0 10px 10px 0;padding:10px 14px;margin-top:10px}
+.rulebox small{display:block;font-size:12px;font-weight:600;color:var(--indigo-ink);text-transform:uppercase;letter-spacing:.05em}
+.rulebox b{font-family:"Space Grotesk",sans-serif;font-size:17px}
+.rulebox.bad{border-color:var(--red);background:var(--red-bg)}
+.rulebox.bad small{color:var(--red)}
+/* traps */
+.trap{border:1.5px solid var(--line);border-left:6px solid var(--red);border-radius:14px;padding:16px;margin:12px 0}
+.trap .hd{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between}
+.trap .hd b{font:700 18px "Space Grotesk",sans-serif}
+.trap details{margin-top:8px}
+.trap summary{cursor:pointer;font-weight:600;color:var(--indigo-ink);min-height:32px;display:flex;align-items:center}
+/* drill */
+.drill{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;padding:14px 0 40px;align-items:start}
+.dcard{border:1.5px solid var(--line);border-radius:14px;padding:20px}
+.dcard .stem{font-size:17px}
+.ask{font-weight:600;margin:6px 0 8px}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.pick button{min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);text-align:left;padding:8px 12px;font-weight:600;cursor:pointer;line-height:1.35}
+.pick button:hover{border-color:var(--indigo)}
+.pick button.right{border-color:var(--ok);background:var(--ok-bg)}
+.pick button.wrong{border-color:var(--red);background:var(--red-bg)}
+.typerow{display:flex;gap:8px;margin:10px 0 0;flex-wrap:wrap}
+.typerow input{flex:1;min-width:200px}
+.verdict{font:700 20px "Space Grotesk",sans-serif;margin:14px 0 4px}
+.verdict.g{color:var(--ok)}.verdict.r{color:var(--red)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.ctl .sp{flex:1}
+.side{position:sticky;top:10px;border:1.5px solid var(--line);border-radius:14px;padding:14px;max-height:calc(100vh - 20px);overflow:auto}
+.side h3{font-size:16px;margin:4px 0 6px}
+.weak{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.weak li{display:flex;justify-content:space-between;gap:8px;font-size:14px;border-bottom:1px solid var(--line);padding:4px 0}
+.weak li b{color:var(--red);white-space:nowrap}
+.empty{border:1.5px dashed var(--line);border-radius:14px;padding:30px;text-align:center;color:var(--muted)}
+kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--soft)}
+/* cheat sheet */
+.sheet{columns:3 300px;column-gap:20px;margin:12px 0 30px}
+.sheet .it{break-inside:avoid;border-bottom:1px solid var(--line);padding:6px 0 7px;font-size:14px;line-height:1.4}
+.sheet .it b{display:block}
+.sheet .it span{color:var(--indigo-ink);font-weight:600}
+.sheet .it i{font-style:normal;color:var(--muted);font-size:12px;margin-left:4px;white-space:nowrap}
+.sheet h3{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:10px 0 2px;break-after:avoid}
+/* dialog */
+dialog{border:0;border-radius:16px;padding:0;max-width:min(860px,94vw);width:100%;background:var(--paper);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,10,30,.5)}
+.dlg{padding:20px;max-height:86vh;overflow:auto}
+.dlg .hd{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}
+.dlg .hd b{font:700 20px "Space Grotesk",sans-serif}
+footer{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 50px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+@media (max-width:900px){.drill{grid-template-columns:1fr}.side{position:static;max-height:none}.rt .hide-s{display:none}}
+@media print{
+ body{font-size:11px}
+ .band,.tabs,.bar,nav,.dva-nav,footer,.noprint,section[role=tabpanel]:not(#viewC){display:none!important}
+ #viewC{display:block!important}
+ .sheet{columns:3;column-gap:12px;font-size:9.5px;margin:0}
+ .sheet .it{padding:2px 0 3px;font-size:9.5px}
+ .sheet h3{font-size:9px;margin:4px 0 1px}
+ .ptitle{display:block!important;font:700 15px "Space Grotesk",sans-serif;margin:0 0 4px}
+ @page{size:A4;margin:9mm}
+}
+.ptitle{display:none}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap" style="padding:0">
+<h1>Answer-catching playbook</h1>
+<p>Trigger words and the answers they point to, each one scored on your own 390 practice questions: how often it shows up, and how often trusting it gets you the right option. Plus what to cross out, how to break ties, a four-step way to read any question, the traps, a drill, and a one-page cheat sheet.</p>
+</div></header>
+<main class="wrap" id="app">
+ <div class="tabs" role="tablist" id="tabs"></div>
+
+ <section id="viewR" role="tabpanel" hidden>
+  <p class="lead">Each row is a phrase that keeps coming up in your questions and the answer it usually points to. <b>Seen</b> counts the questions whose wording contains the trigger. <b>Decides</b> counts those where the rule's answer was among the options and singled out some but not all of them. <b>Reliability</b> is how often you'd be right if you trusted the rule on those questions (when it points at two options, a coin flip between them counts as half). Small samples are flagged. Click a row for the questions behind the numbers.</p>
+  <div class="kpis" id="rk"></div>
+  <div class="bar">
+   <div class="grp" id="rGroup"><b>Area</b></div>
+  </div>
+  <div class="bar">
+   <div class="grp" id="rDom"><b>Domain</b></div>
+   <input type="search" id="rq" placeholder="Search triggers or answers" aria-label="Search triggers or answers">
+   <label class="small"><input type="checkbox" id="rAll"> Include rules that never decided a question</label>
+  </div>
+  <div class="leg" style="margin-top:6px"><span style="--c:var(--ok)">Rule picked the right answer</span><span style="--c:var(--amber)">Narrowed to two, one right</span><span style="--c:var(--red)">Rule pointed the wrong way (trap)</span><span style="--c:var(--line)">Trigger seen, answer not offered</span></div>
+  <table class="rt"><thead><tr><th><button data-sort="t">Trigger</button></th><th><button data-sort="ans">Usually points to</button></th><th class="num"><button data-sort="f">Seen</button></th><th class="num"><button data-sort="a">Decides</button></th><th class="relc"><button data-sort="rel">Reliability</button></th><th class="hide-s">Area</th></tr></thead><tbody id="rBody"></tbody></table>
+ </section>
+
+ <section id="viewE" role="tabpanel" hidden>
+  <p class="lead">Words in the question that let you cross options out before you think about the right one. <b>Accuracy</b> is the share of options each rule crosses out that really were wrong across your questions. Questions written as NOT / EXCEPT flip every rule, so they're counted apart.</p>
+  <div class="kpis" id="ek"></div>
+  <div class="cards" id="eCards"></div>
+  <h2>Invented features</h2>
+  <p class="lead" id="fakeLead"></p>
+  <div class="cards" id="fakeCards"></div>
+ </section>
+
+ <section id="viewT" role="tabpanel" hidden>
+  <p class="lead">When two options both fit the triggers, these break the tie. The principles come first; the head-to-heads below show how each look-alike pair actually went when both appeared in the same question.</p>
+  <ol class="principles">
+   <li><b>Managed beats custom</b>A built-in feature or managed service beats anything you write, patch or run. Custom Lambda glue, scripts on EC2 and cron jobs lose unless the stem demands them.</li>
+   <li><b>Least overhead beats cheapest, unless cost is named</b>With no cost words, pick the least work. When the stem says cost-effective or no additional cost, pick the cheapest option that still meets every other constraint.</li>
+   <li><b>Every constraint must hold</b>The right answer satisfies all of them. Read the second constraint: 'full capacity' and 'safest rollback' together make Immutable, not Rolling with additional batch.</li>
+   <li><b>Specific beats generic</b>If one option names the exact feature for the exact service (DAX for DynamoDB, a Lambda alias for Lambda traffic), it beats a general-purpose tool (ElastiCache, Route 53 weights).</li>
+   <li><b>Roles beat keys</b>IAM roles and temporary credentials beat access keys every time; resource policies beat copying users across accounts.</li>
+   <li><b>Configuration beats code when 'no code changes' appears</b>Flip a setting (encryption, memory, DAX, caching) rather than edit the application.</li>
+   <li><b>Native integration beats polling</b>An event (S3 notification, EventBridge rule, DynamoDB Streams, SNS push) beats a function that polls on a timer.</li>
+   <li><b>The current feature beats the legacy one</b>Key groups over CloudFront key pairs, launch templates over launch configurations, 1 MiB SQS messages over the old 256 KB, EventBridge over CloudWatch Events.</li>
+  </ol>
+  <p class="small muted" style="margin:4px 0 0">AWS preference order when several would work:</p>
+  <div class="order"><span>Managed service feature</span><i>›</i><span>Configuration setting</span><i>›</i><span>AWS SDK call in your code</span><i>›</i><span>Custom Lambda glue</span><i>›</i><span>Something you run on EC2</span></div>
+  <h2>Head-to-heads from your questions</h2>
+  <p class="lead small muted">Counted when one option names A and another names B. 'Rule of thumb held' is how often the one-liner below picked the winner on those questions.</p>
+  <div class="cards" id="dCards"></div>
+ </section>
+
+ <section id="viewM" role="tabpanel" hidden>
+  <p class="lead">Read every question the same way. It takes about 20 seconds and stops you from answering the question you expected instead of the one in front of you.</p>
+  <ol class="steps">
+   <li><b><span>1</span>Last sentence first</b>Read the actual question before the story. It tells you what kind of answer you need: a service, a fix, a cause, a command, or the NOT option.</li>
+   <li><b><span>2</span>Circle the constraints</b>Mark the requirement (what must happen) and every limit on it: least overhead, no code changes, cost, real-time, ordered, temporary, another account.</li>
+   <li><b><span>3</span>Kill two options</b>Use the elimination rules and invented-feature check to strike the two weakest options before comparing the rest.</li>
+   <li><b><span>4</span>Match to a trigger</b>Of the two left, pick the one your trigger rules point to. If both fit, use a tie-breaker.</li>
+  </ol>
+  <div class="bar noprint"><div class="grp" id="mPick"><b>Example</b></div><button class="chip" id="mAll" aria-pressed="false">Show all steps at once</button></div>
+  <div id="mBody"></div>
+ </section>
+
+ <section id="viewX" role="tabpanel" hidden>
+  <p class="lead">Questions where a trigger fired, its answer was on the page, and it was wrong. These are the ones the exam writers build on purpose: the keyword is real, but another constraint (or the actual question) changes the answer.</p>
+  <div class="kpis" id="xk"></div>
+  <div id="xBody"></div>
+ </section>
+
+ <section id="viewD" role="tabpanel" hidden>
+  <p class="lead">You get the question without the options. Name the service or fix the triggers point to, either by tapping one of four answers or typing it, then reveal the trigger highlights and the rule. Misses are saved in this browser so you can drill your weak triggers.</p>
+  <div class="bar">
+   <div class="grp" id="dDom"><b>Domain</b></div>
+   <div class="grp" id="dSet"><b>Pool</b></div>
+  </div>
+  <div class="drill">
+   <div id="dCard"><div class="empty">Loading questions…</div></div>
+   <aside class="side" aria-label="Drill progress">
+    <h3>Your drill</h3>
+    <div class="kpis" id="dk" style="margin:0 0 8px"></div>
+    <h3>Weak triggers</h3>
+    <ul class="weak" id="weakList"></ul>
+    <p class="small muted" style="margin:10px 0 0">A trigger counts as weak once you have missed it and are below 70% on it.</p>
+    <button class="btn sm" id="dReset" style="margin-top:8px">Reset drill progress</button>
+   </aside>
+  </div>
+ </section>
+
+ <section id="viewC" role="tabpanel" hidden>
+  <div class="bar noprint"><button class="btn pri" id="printBtn">Print the cheat sheet</button><span class="small muted">Fits one A4 page. Ranked by how many of your questions each rule answers, then reliability.</span></div>
+  <div class="ptitle">DVA-C03 answer-catching cheat sheet: top 50 trigger → answer rules (from 390 practice questions)</div>
+  <div class="sheet" id="cBody"></div>
+ </section>
+</main>
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+<footer><p>Every number on this page is computed from your six DVA-C03 practice tests (390 questions) by <code>build_playbook.py</code>: trigger and answer patterns live in <code>rules.py</code>, the highlights and wrong-option reasons come from the keyword spotter's hand-written annotations. Drill progress is saved with the rest of your hub progress. Keys in Drill: <kbd>1</kbd>–<kbd>4</kbd> pick, <kbd>Enter</kbd> check typed answer, <kbd>→</kbd> next.</p></footer>
+<script>
+const DATA=/*DATA*/null;
+DVA.boot(function(){
+const $=id=>document.getElementById(id);
+const KEY="dva-playbook-v1",UKEY="dva-playbook-ui";
+const DN={DEV:"Development",SEC:"Security",DEP:"Deployment",TRO:"Troubleshooting"};
+const TABS=[["R","Trigger rules"],["E","Eliminate"],["T","Tie-breakers"],["M","4-step method"],["X","Traps"],["D","Drill"],["C","Cheat sheet"]];
+const RI=Object.fromEntries(DATA.rules.map(r=>[r.id,r]));
+let Q=[],QI={},ST=load(),UI=Object.assign({tab:"R",grp:"",dom:"",q:"",all:false,sort:"a",ex:0,mall:false,ddom:"",dset:"all",cur:""},loadUI());
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.r)return o}catch(e){}return{v:1,r:{},q:{},days:{}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
+function loadUI(){try{return JSON.parse(localStorage.getItem(UKEY))||{}}catch(e){return{}}}
+function saveUI(){try{localStorage.setItem(UKEY,JSON.stringify(UI))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function qname(id){return id.replace(/^T(\d)Q(\d+)$/,"Test $1 · Q$2")}
+function relCls(r){return r==null?"":r>=80?"":r>=50?" mid":" low"}
+function relHTML(r,n){if(r==null)return'<span class="thin">not decided</span>';return'<div class="rel'+relCls(r)+'"><i><b style="width:'+r+'%"></b></i><span>'+r+'%</span></div>'+(n<3?'<div class="thin">small sample (n='+n+')</div>':"")}
+function rxFor(ph){return new RegExp(ph.trim().replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/\s+/g,"\\s+"),"gi")}
+function ranges(text,phs){const out=[];phs.forEach(([ph,c])=>{const r=rxFor(ph);let m;while((m=r.exec(text))){out.push({s:m.index,e:m.index+m[0].length,c:c});if(!m[0].length)r.lastIndex++}});out.sort((a,b)=>a.s-b.s||b.e-a.e);const keep=[];let end=-1;out.forEach(x=>{if(x.s>=end){keep.push(x);end=x.e}});return keep}
+function hl(text,rs){let h="",p=0;rs.forEach(r=>{h+=esc(text.slice(p,r.s))+'<span class="'+r.c+'">'+esc(text.slice(r.s,r.e))+"</span>";p=r.e});return h+esc(text.slice(p))}
+function tick(h){return h.replace(/```\w*/g,"").replace(/`([^`<>]{1,80})`/g,"<code>$1</code>")}
+function stemHTML(q,opt){ // opt: {trig:bool,last:bool}
+ const a=DATA.ann[q.id];let phs=[];
+ if(opt.trig)phs=a.t.map(([p,c])=>[p,"t"+c]);
+ if(opt.last){const ls=lastSentence(q.s);if(ls)phs.unshift([ls,"last"])}
+ return tick(hl(q.s,ranges(q.s,phs)));
+}
+function lastSentence(s){const p=s.trim().split(/(?<=[.?!])\s+|\n+/).filter(x=>x.trim());return p.length?p[p.length-1]:s}
+function optText(o){let t=o.trim(),code=false;if(t.startsWith("```")){code=true;t=t.replace(/^```\w*\s*/,"").replace(/\s*```$/,"");try{t=JSON.stringify(JSON.parse(t),null,2)}catch(e){}}return{t,code}}
+function optBody(o){const {t,code}=optText(o);return code?"<pre>"+esc(t)+"</pre>":tick(esc(t))}
+function optsHTML(q,mark){ // mark(i) -> {cls,note}
+ return'<ol class="opts">'+q.o.map((o,i)=>{const m=mark(i)||{};return'<li class="'+(m.cls||"")+'"><span class="n">'+(i+1)+"</span>"+optBody(o)+(m.note?'<em class="w">'+esc(m.note)+"</em>":"")+"</li>"}).join("")+"</ol>"}
+function fullQ(q,extra){
+ const a=DATA.ann[q.id];
+ return'<p class="stem">'+stemHTML(q,{trig:true})+"</p>"+optsHTML(q,i=>q.a.includes(i)?{cls:"right",note:"Right answer"}:{note:a.w[i]||""})+'<div class="rulebox"><small>Eye rule</small><b>'+esc(a.e)+"</b></div>"+(extra||"");
+}
+function openQ(id,extra){
+ const q=QI[id];if(!q)return;
+ $("dlgBody").innerHTML='<div class="hd"><b>'+qname(id)+' <span class="gtag">'+DN[q.d]+'</span></b><button class="btn sm" id="dlgX">Close</button></div>'+fullQ(q,extra);
+ $("dlgX").onclick=()=>$("dlg").close();$("dlg").showModal();
+}
+$("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close()});
+function qbtn(id,cls,title){return'<button data-q="'+id+'" class="'+(cls||"")+'"'+(title?' title="'+esc(title)+'"':"")+">"+id.replace(/^T(\d)Q/,"$1·")+"</button>"}
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(b){openQ(b.dataset.q)}});
+function chips(el,items,key,cb){el.querySelectorAll("button").forEach(b=>b.remove());items.forEach(([v,l])=>{const b=document.createElement("button");b.className="chip";b.textContent=l;b.setAttribute("aria-pressed",String(UI[key]===v));b.onclick=()=>{UI[key]=v;saveUI();cb()};el.appendChild(b)})}
+const DOMS=[["","All"],["DEV","Development"],["SEC","Security"],["DEP","Deployment"],["TRO","Troubleshooting"]];
+
+/* ---------- tabs */
+function renderTabs(){
+ $("tabs").innerHTML=TABS.map(([k,l])=>'<button class="tab" role="tab" data-t="'+k+'" aria-selected="'+(UI.tab===k)+'" aria-controls="view'+k+'">'+l+"</button>").join("");
+ TABS.forEach(([k])=>{$("view"+k).hidden=UI.tab!==k});
+}
+$("tabs").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;go(b.dataset.t)};
+function go(t){UI.tab=t;saveUI();renderTabs();history.replaceState(null,"","#"+t.toLowerCase());if(t==="D")renderDrill()}
+
+/* ---------- rules */
+function renderRules(){
+ const dec=DATA.rules.filter(r=>r.a);const tot=dec.reduce((s,r)=>s+r.exp,0);
+ const covered=new Set(Object.keys(DATA.drill));
+ $("rk").innerHTML="<span><b>"+DATA.rules.length+"</b>trigger rules</span><span><b>"+dec.length+"</b>decide at least one question</span><span><b>"+covered.size+"</b>of "+DATA.nq+" questions answered or narrowed by a rule</span><span><b>"+DATA.notq.length+"</b>NOT / EXCEPT questions counted apart</span>";
+ chips($("rGroup"),[["","All"]].concat(DATA.groups.map(g=>[g,g])),"grp",renderRules);
+ chips($("rDom"),DOMS,"dom",renderRules);
+ $("rAll").checked=!!UI.all;
+ const s=UI.q.trim().toLowerCase();
+ let rows=DATA.rules.filter(r=>(UI.all||r.a)&&(!UI.grp||r.g===UI.grp)&&(!UI.dom||(r.doms[UI.dom]||0)>0)&&(!s||(r.t+" "+r.ans+" "+r.tip).toLowerCase().includes(s)));
+ const k=UI.sort;rows.sort((x,y)=>k==="t"||k==="ans"?x[k].localeCompare(y[k]):k==="rel"?((y.rel??-1)-(x.rel??-1))||(y.a-x.a):(y[k]-x[k])||((y.rel??-1)-(x.rel??-1)));
+ document.querySelectorAll(".rt th button").forEach(b=>{b.toggleAttribute("aria-sort",b.dataset.sort===k);if(b.dataset.sort===k)b.setAttribute("aria-sort","descending")});
+ $("rBody").innerHTML=rows.length?rows.map(r=>{
+  const open=UI.open===r.id;
+  let h='<tr class="row" data-r="'+r.id+'" aria-expanded="'+open+'"><td class="tg">'+esc(r.t)+'</td><td class="an">'+esc(r.ans)+'</td><td class="num">'+r.f+'</td><td class="num">'+r.a+'</td><td class="relc">'+relHTML(r.rel,r.a)+'</td><td class="hide-s"><span class="gtag">'+esc(r.g)+"</span></td></tr>";
+  if(open){const hs=new Set(r.hits),ns=new Set(r.narrow.map(x=>x[0])),xs=new Set(r.traps.map(x=>x[0]));
+   h+='<tr class="detail"><td colspan="6"><p class="tip">'+esc(r.tip)+'</p><div class="thin">Questions where the trigger appears ('+r.f+"): mostly "+(DN[r.dom]||"")+'</div><div class="qids">'+r.fires.map(id=>qbtn(id,hs.has(id)?"h":ns.has(id)?"n":xs.has(id)?"x":"")).join("")+"</div>"+(r.traps.length?'<div class="thin">Red ones are traps; see the Traps tab for why.</div>':"")+"</td></tr>"}
+  return h}).join(""):'<tr><td colspan="6" class="muted">No rules match.</td></tr>';
+}
+$("rBody").onclick=e=>{if(e.target.closest("button"))return;const tr=e.target.closest("tr.row");if(!tr)return;UI.open=UI.open===tr.dataset.r?"":tr.dataset.r;saveUI();renderRules()};
+document.querySelector(".rt thead").onclick=e=>{const b=e.target.closest("[data-sort]");if(!b)return;UI.sort=b.dataset.sort;saveUI();renderRules()};
+let rqt;$("rq").oninput=e=>{clearTimeout(rqt);rqt=setTimeout(()=>{UI.q=e.target.value;saveUI();renderRules()},150)};
+$("rAll").onchange=e=>{UI.all=e.target.checked;saveUI();renderRules()};
+
+/* ---------- elimination */
+function renderElim(){
+ const k=DATA.elim.reduce((s,e)=>s+e.k,0),w=DATA.elim.reduce((s,e)=>s+e.w,0);
+ $("ek").innerHTML="<span><b>"+DATA.elim.length+"</b>elimination rules that fired</span><span><b>"+k+"</b>options crossed out</span><span><b>"+(k?Math.round(100*w/k):0)+"%</b>of them really were wrong</span><span><b>"+DATA.fake.length+"</b>invented-feature options</span>";
+ $("eCards").innerHTML=DATA.elim.slice().sort((a,b)=>b.f-a.f).map(e=>'<article class="card"><h3>'+esc(e.label)+'</h3><p class="why">'+esc(e.why)+'</p><div class="stat"><span><b>'+e.f+"</b>questions</span><span><b>"+e.k+"</b>options crossed out</span><span><b>"+e.acc+"%</b>accuracy</span></div><div class=\"qids\">"+e.ids.map(id=>qbtn(id,e.bad.includes(id)?"x":"h",e.bad.includes(id)?"Crossed out a right answer here":"")).join("")+"</div></article>").join("");
+ const byQ={};DATA.fake.forEach(([q,i,w])=>{(byQ[q]=byQ[q]||[]).push([i,w])});
+ $("fakeLead").textContent=DATA.fake.length+" options across "+Object.keys(byQ).length+" of your questions name a feature, API, command or setting that does not exist. If you have never heard of it and it sounds like a mash-up of two real names, cross it out first. Examples from your tests:";
+ const ex=DATA.fake.slice(0,18);
+ $("fakeCards").innerHTML=ex.map(([q,i,w])=>{const o=QI[q]?optText(QI[q].o[i]).t:"";return'<article class="card"><div class="thin">'+qname(q)+'</div><b style="text-decoration:line-through;text-decoration-color:var(--red)">'+esc(o.length>140?o.slice(0,140)+"…":o)+'</b><span class="small" style="color:var(--red);font-weight:600">'+esc(w)+'</span><div class="qids">'+qbtn(q)+"</div></article>"}).join("");
+}
+
+/* ---------- duels */
+function renderDuels(){
+ $("dCards").innerHTML=DATA.duels.filter(d=>d.n).sort((a,b)=>b.n-a.n).map(d=>{
+  const t=Math.max(1,d.aw+d.bw+d.both+d.none);const seg=(n,c,l)=>n?'<i class="'+c+'" style="width:'+(100*n/t)+'%" title="'+esc(l)+'">'+esc(l)+"</i>":"";
+  return'<article class="card"><h3>'+esc(d.t)+'</h3><div class="duel" role="img" aria-label="'+esc(d.la)+" won "+d.aw+", "+esc(d.lb)+" won "+d.bw+'">'+seg(d.aw,"a",d.la+" "+d.aw)+seg(d.bw,"b",d.lb+" "+d.bw)+seg(d.both+d.none,"o","other "+(d.both+d.none))+'</div><p class="why">'+esc(d.rule)+'</p><div class="stat"><span><b>'+d.n+"</b>questions with both</span>"+(d.acc!=null?"<span><b>"+d.acc+"%</b>rule of thumb held ("+d.called+")</span>":"")+'</div><div class="qids">'+d.ids.map(([id,w])=>qbtn(id,w==="a"||w==="b"?"h":"",w==="a"?d.la+" won":w==="b"?d.lb+" won":"neither")).join("")+"</div></article>"}).join("");
+}
+
+/* ---------- method */
+function renderMethod(){
+ chips($("mPick"),DATA.worked.map((w,i)=>[i,String(i+1)]),"ex",renderMethod);
+ $("mAll").setAttribute("aria-pressed",String(!!UI.mall));
+ const w=DATA.worked[UI.ex]||DATA.worked[0],q=QI[w.q];if(!q){$("mBody").innerHTML="";return}
+ if(UI.mstep==null||UI.mq!==w.q){UI.mstep=UI.mall?4:1;UI.mq=w.q}
+ const st=UI.mall?4:UI.mstep;const r=RI[w.r];const killed=new Set(w.kill.map(k=>k[0]));
+ const S=(n,title,body)=>'<div class="wstep'+(st>=n?"":" off")+'"><span>'+n+"</span><div><b>"+title+"</b>"+(st>=n?body:"")+"</div></div>";
+ let h='<article class="wk"><div class="hd"><b>Example '+(UI.ex+1)+" of 10 · "+qname(w.q)+'</b><span class="gtag">'+DN[q.d]+"</span></div>";
+ h+='<p class="stem">'+stemHTML(q,{last:st>=1,trig:st>=2})+"</p>";
+ h+=S(1,"Read the last sentence first","<p>"+esc(w.last)+"</p>");
+ h+=S(2,"Circle the constraints",'<div class="chips">'+w.con.map(c=>"<span>"+esc(c)+"</span>").join("")+w.svc.map(c=>'<span class="s">'+esc(c)+"</span>").join("")+"</div>");
+ h+=S(3,"Kill two options","<p>"+w.kill.map(k=>"Option "+(k[0]+1)+": "+esc(k[2]||"doesn't meet the constraints")+(k[1]?' <span class="thin">('+esc(k[1])+")</span>":"")).join("<br>")+"</p>");
+ h+=S(4,"Match what's left to a trigger",r?'<div class="rulebox"><small>Trigger rule · '+(r.rel!=null?r.rel+"% reliable on "+r.a+" question"+(r.a===1?"":"s"):"")+"</small><b>"+esc(r.t)+" → "+esc(r.ans)+'</b><div class="small">'+esc(w.note)+"</div></div>":'<p>'+esc(w.note)+"</p>");
+ h+=optsHTML(q,i=>{if(st>=3&&killed.has(i))return{cls:"dead"};if(st>=4)return q.a.includes(i)?{cls:"right",note:"Answer"}:{cls:"",note:DATA.ann[q.id].w[i]||""};return{}});
+ if(st>=4)h+='<div class="rulebox"><small>Eye rule</small><b>'+esc(w.eye)+"</b></div>";
+ h+='<div class="ctl noprint"><button class="btn" id="mPrev"'+(UI.ex<=0?" disabled":"")+'>← Example</button>'+(!UI.mall&&st<4?'<button class="btn pri" id="mNext">Next step</button>':"")+'<span class="sp"></span><button class="btn'+(st>=4?" pri":"")+'" id="mFwd"'+(UI.ex>=DATA.worked.length-1?" disabled":"")+">Example →</button></div></article>";
+ $("mBody").innerHTML=h;
+ if($("mNext"))$("mNext").onclick=()=>{UI.mstep++;saveUI();renderMethod()};
+ $("mPrev").onclick=()=>{UI.ex--;UI.mq="";saveUI();renderMethod()};$("mFwd").onclick=()=>{UI.ex++;UI.mq="";saveUI();renderMethod()};
+}
+$("mAll").onclick=()=>{UI.mall=!UI.mall;UI.mq="";saveUI();renderMethod()};
+
+/* ---------- traps */
+function renderTraps(){
+ $("xk").innerHTML="<span><b>"+DATA.traps.length+"</b>trap questions</span><span><b>"+DATA.notq.length+"</b>NOT / EXCEPT questions (every rule flips)</span>";
+ $("xBody").innerHTML=DATA.traps.map(t=>{const q=QI[t.q];if(!q)return"";const r=RI[t.r];
+  return'<article class="trap"><div class="hd"><b>'+qname(t.q)+'</b><span class="gtag">'+DN[q.d]+'</span></div><div class="rulebox bad"><small>Obvious trigger</small><b>'+esc(r.t)+" → "+esc(r.ans)+'</b></div><p style="margin:10px 0 0"><b>Why it was wrong:</b> '+esc(t.why)+'</p><div class="rulebox"><small>What actually decides it</small><b>'+esc(t.eye)+'</b></div><details><summary>Show the question</summary><p class="stem">'+stemHTML(q,{trig:true})+"</p>"+optsHTML(q,i=>q.a.includes(i)?{cls:"right",note:"Right answer"}:t.p.includes(i)?{cls:"wrong",note:"The trigger's pick: "+(DATA.ann[q.id].w[i]||"")}:{})+"</details></article>"}).join("")+
+  '<article class="trap"><div class="hd"><b>NOT / EXCEPT questions</b></div><p style="margin:6px 0 0">'+DATA.notq.length+' of your questions ask for the option that is <b>not</b> true or supported. Every trigger rule points at the three true options, so step 1 (last sentence first) matters most here. Flip the search: find the one that is false.</p><div class="qids">'+DATA.notq.map(id=>qbtn(id)).join("")+"</div></article>";
+}
+
+/* ---------- drill */
+let dState=null; // {id, rid, choices, done, ok}
+function weakRules(){return Object.entries(ST.r).filter(([k,v])=>RI[k]&&v.n>v.ok&&v.ok/v.n<.7).sort((a,b)=>(a[1].ok/a[1].n)-(b[1].ok/b[1].n)||b[1].n-a[1].n)}
+function drillPool(){
+ const weak=new Set(weakRules().map(x=>x[0]));
+ return Object.keys(DATA.drill).filter(id=>{const q=QI[id];if(!q)return false;if(UI.ddom&&q.d!==UI.ddom)return false;
+  if(UI.dset==="weak")return DATA.drill[id].some(r=>weak.has(r));if(UI.dset==="new")return!ST.q[id];if(UI.dset==="missed")return ST.q[id]&&!ST.q[id].ok;return true});
+}
+function rnd(n){return Math.floor(Math.random()*n)}
+function nextDrill(){
+ const pool=drillPool();if(!pool.length){dState=null;return}
+ const unseen=pool.filter(id=>!ST.q[id]&&id!==(dState&&dState.id));const src=unseen.length?unseen:pool.filter(id=>id!==(dState&&dState.id));const id=(src.length?src:pool)[rnd((src.length?src:pool).length)];
+ const rid=DATA.drill[id][0],r=RI[rid];const answers=new Set(DATA.drill[id].map(x=>RI[x].ans));
+ const same=DATA.rules.filter(x=>x.a&&x.g===r.g&&!answers.has(x.ans)),other=DATA.rules.filter(x=>x.a&&x.g!==r.g&&!answers.has(x.ans));
+ const ch=[r.ans];const take=arr=>{arr=arr.slice();while(arr.length&&ch.length<4){const x=arr.splice(rnd(arr.length),1)[0];if(!ch.includes(x.ans))ch.push(x.ans)}};take(same);take(other);
+ for(let i=ch.length-1;i>0;i--){const j=rnd(i+1);[ch[i],ch[j]]=[ch[j],ch[i]]}
+ dState={id,rid,choices:ch,done:false,ok:false,pick:null,typed:""};UI.cur=id;saveUI();
+}
+function norm(s){return s.toLowerCase().replace(/[^a-z0-9/:.${}-]+/g," ").trim()}
+function typedOK(txt,id){
+ const t=norm(txt);if(t.length<2)return false;const a=DATA.ann[id];
+ const al=[];DATA.drill[id].forEach(rid=>{const r=RI[rid];al.push(...r.acc,r.ans)});Object.values(a.k).forEach(v=>al.push(...v));
+ return al.some(x=>{const n=norm(x);return n&&(t.includes(n)||(t.length>=4&&n.includes(t)))});
+}
+function grade(ok,how){
+ const s=dState;s.done=true;s.ok=ok;
+ DATA.drill[s.id].slice(0,1).forEach(rid=>{const v=ST.r[rid]||{n:0,ok:0};v.n++;if(ok)v.ok++;v.t=Date.now();ST.r[rid]=v});
+ const c=ST.q[s.id]||{n:0};c.n++;c.ok=ok?1:0;c.t=Date.now();c.how=how;ST.q[s.id]=c;
+ const d=DVA.dayKey();ST.days[d]=(ST.days[d]||0)+1;save();renderDrill(true);
+}
+function renderDrill(keep){
+ chips($("dDom"),DOMS,"ddom",()=>{dState=null;renderDrill()});
+ chips($("dSet"),[["all","All"],["new","Not drilled"],["missed","Missed"],["weak","Weak triggers"]],"dset",()=>{dState=null;renderDrill()});
+ const qs=Object.values(ST.q),n=qs.length,ok=qs.filter(c=>c.ok).length;
+ $("dk").innerHTML="<span><b>"+n+"</b>of "+Object.keys(DATA.drill).length+" drilled</span><span><b>"+(n?Math.round(100*ok/n):0)+"%</b>right</span>";
+ const wk=weakRules();
+ $("weakList").innerHTML=wk.length?wk.slice(0,12).map(([k,v])=>"<li><span>"+esc(RI[k].t)+"</span><b>"+v.ok+"/"+v.n+"</b></li>").join(""):'<li class="muted">None yet. Misses show up here.</li>';
+ if(!dState||!QI[dState.id])nextDrill();
+ const el=$("dCard");
+ if(!dState){el.innerHTML='<div class="empty">'+(UI.dset==="weak"?"No weak triggers in this filter. Nice.":"No questions match this filter.")+"</div>";return}
+ const s=dState,q=QI[s.id],r=RI[s.rid],a=DATA.ann[s.id];
+ let h='<article class="dcard"><div class="qhead" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px"><b style="font:700 19px Space Grotesk,sans-serif">'+qname(s.id)+'</b><span class="gtag">'+DN[q.d]+"</span></div>";
+ h+='<p class="stem">'+stemHTML(q,{trig:s.done})+"</p>";
+ if(!s.done){
+  h+='<p class="ask">Which service, feature or fix do the triggers point to?</p><div class="pick">'+s.choices.map((c,i)=>'<button data-c="'+i+'"><kbd>'+(i+1)+"</kbd> "+esc(c)+"</button>").join("")+'</div><div class="typerow"><input type="text" id="dType" placeholder="…or type it (e.g. DAX, FIFO, pre-signed URL)" aria-label="Type your answer" autocomplete="off"><button class="btn" id="dCheck">Check</button><button class="btn" id="dShow">Just show me</button></div>';
+ }else{
+  h+='<div class="pick">'+s.choices.map(c=>'<button disabled class="'+(c===r.ans?"right":c===s.pick?"wrong":"")+'">'+esc(c)+"</button>").join("")+"</div>";
+  if(s.typed)h+='<p class="small muted" style="margin:8px 0 0">You typed: <b>'+esc(s.typed)+"</b></p>";
+  h+='<div class="verdict '+(s.ok?"g":"r")+'">'+(s.ok?"Caught it.":"Missed this one.")+"</div>";
+  h+=DATA.drill[s.id].slice(0,2).map((rid,i)=>{const x=RI[rid];return'<div class="rulebox"><small>'+(i?"Also applies":"The rule")+" · "+(x.rel!=null?x.rel+"% reliable on "+x.a+" of your question"+(x.a===1?"":"s"):"")+"</small><b>"+esc(x.t)+" → "+esc(x.ans)+'</b><div class="small">'+esc(x.tip)+"</div></div>"}).join("");
+  h+='<details style="margin-top:10px" open><summary style="cursor:pointer;font-weight:600">The options and the answer</summary>'+optsHTML(q,i=>q.a.includes(i)?{cls:"right",note:"Right answer"}:{note:a.w[i]||""})+'<div class="rulebox"><small>Eye rule</small><b>'+esc(a.e)+"</b></div></details>";
+  if(!s.ok)h+='<div class="ctl"><button class="btn sm" id="dOver">I actually had it (count as right)</button></div>';
+ }
+ h+='<div class="ctl"><span class="sp"></span><button class="btn'+(s.done?" pri":"")+'" id="dNext">'+(s.done?"Next question →":"Skip →")+"</button></div></article>";
+ el.innerHTML=h;
+ el.querySelectorAll("button[data-c]").forEach(b=>b.onclick=()=>{const c=s.choices[+b.dataset.c];s.pick=c;grade(DATA.drill[s.id].some(x=>RI[x].ans===c),"pick")});
+ if($("dCheck")){const chk=()=>{const v=$("dType").value;if(!v.trim())return;s.typed=v;grade(typedOK(v,s.id),"type")};$("dCheck").onclick=chk;$("dType").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();chk()}};$("dShow").onclick=()=>grade(false,"show")}
+ if($("dOver"))$("dOver").onclick=()=>{const rid=DATA.drill[s.id][0];const v=ST.r[rid];if(v){v.ok++}ST.q[s.id].ok=1;s.ok=true;save();renderDrill(true)};
+ $("dNext").onclick=()=>{nextDrill();renderDrill(true);window.scrollTo({top:document.querySelector(".tabs").offsetTop-4,behavior:"smooth"})};
+}
+$("dReset").onclick=()=>{if(!Object.keys(ST.q).length)return;ST.r={};ST.q={};save();dState=null;renderDrill()};
+document.addEventListener("keydown",e=>{if(UI.tab!=="D"||e.metaKey||e.ctrlKey||e.altKey||$("dlg").open)return;if(e.target.matches("input,textarea"))return;
+ if(dState&&!dState.done&&/^[1-4]$/.test(e.key)){const b=document.querySelector('#dCard button[data-c="'+(+e.key-1)+'"]');if(b)b.click()}
+ else if(e.key==="ArrowRight"&&$("dNext")){$("dNext").click()}});
+
+/* ---------- cheat sheet */
+function renderCheat(){
+ const by={};DATA.cheat.forEach((id,i)=>{const r=RI[id];(by[r.g]=by[r.g]||[]).push([i+1,r])});
+ $("cBody").innerHTML=DATA.groups.filter(g=>by[g]).map(g=>"<h3>"+esc(g)+"</h3>"+by[g].map(([n,r])=>'<div class="it"><b>'+esc(r.t)+"</b><span>→ "+esc(r.ans)+"</span><i>"+r.rel+"% · n="+r.a+"</i></div>").join("")).join("");
+}
+$("printBtn").onclick=()=>window.print();
+window.addEventListener("beforeprint",()=>{if(UI.tab!=="C"){UI._t=UI.tab;go("C")}});
+window.addEventListener("afterprint",()=>{if(UI._t){go(UI._t);UI._t=null}});
+
+window.addEventListener("dva-change",()=>{const n=load();if(JSON.stringify(n)!==JSON.stringify(ST)){ST=n;if(UI.tab==="D")renderDrill(true)}});
+const h=(location.hash||"").slice(1).toUpperCase();if(TABS.some(t=>t[0]===h))UI.tab=h;
+$("rq").value=UI.q||"";
+renderTabs();
+fetch("questions.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(data=>{
+ Q=data;QI=Object.fromEntries(Q.map(q=>[q.id,q]));
+ renderRules();renderElim();renderDuels();renderMethod();renderTraps();renderCheat();renderDrill();
+}).catch(err=>{$("dCard").innerHTML='<div class="empty">Could not load questions.json ('+esc(String(err.message||err))+").</div>";renderRules();renderDuels();renderCheat()});
+});
+</script>
+</body>
+</html>
